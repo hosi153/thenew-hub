@@ -850,3 +850,14 @@ test('모든 모달(.overlay)은 바깥 클릭·Esc로 닫힌다 (OVERLAY_CLOSER
   assert.ok(ids.includes('instaDetailOverlay'));
   ids.forEach((id) => assert.match(main, new RegExp(`\\b${id}: `), `${id}가 OVERLAY_CLOSERS에 없음`));
 });
+
+test('제휴업체: 홀리호크 스튜디오(오타투 커버 메이크업, seq 21)', () => {
+  const html = readFileSync(join(root, 'web', 'index.html'), 'utf8');
+  assert.match(html, /data-partner="holyhawk" data-seq="21"><td><b>홀리호크 스튜디오<\/b><\/td><td><span class="hall-badge">메이크업<\/span>/);
+  const page = html.slice(html.indexOf('id="partner-holyhawk"'));
+  const end = page.slice(0, page.indexOf('  </section>'));
+  assert.match(end, /http:\/\/pf\.kakao\.com\/_PxeHQn\/chat/);
+  assert.match(end, /tel:0507-1467-4027/);
+  assert.match(end, /견적 금액의 10% 할인/);
+  assert.match(end, /더뉴 오픈톡방 제휴/);
+});
