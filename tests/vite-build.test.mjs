@@ -861,3 +861,24 @@ test('제휴업체: 홀리호크 스튜디오(타투 커버 메이크업, seq 21
   assert.match(end, /견적 금액의 10% 할인/);
   assert.match(end, /더뉴 오픈톡방 제휴/);
 });
+
+test('제휴업체: 달리아플라워(플라워, seq 22) 제휴 할인가·링크', () => {
+  const html = readFileSync(join(root, 'web', 'index.html'), 'utf8');
+  assert.match(html, /data-partner="dahlia" data-seq="22"><td><b>달리아플라워<\/b><\/td><td><span class="hall-badge">플라워<\/span>/);
+  const start = html.indexOf('id="partner-dahlia"');
+  assert.ok(start > 0);
+  const page = html.slice(start, html.indexOf('  </section>', start));
+  assert.match(page, /http:\/\/pf\.kakao\.com\/_xlxhNxin\/chat/);
+  assert.match(page, /https:\/\/www\.instagram\.com\/da_hlia_flower/);
+  // 촬영부케: 심플 -1만, 스페셜·프리미엄 -2만
+  assert.match(page, /<s>12만원<\/s> → <b>11만원<\/b>/);
+  assert.match(page, /<s>15만원<\/s> → <b>13만원<\/b>/);
+  assert.match(page, /<s>17만원<\/s> → <b>15만원<\/b>/);
+  // 본식부케
+  assert.match(page, /<s>15만원<\/s> → <b>14만원<\/b>/);
+  assert.match(page, /<s>17만원<\/s> → <b>15만원<\/b>/);
+  assert.match(page, /<s>19만원<\/s> → <b>17만원<\/b>/);
+  // 플라워 디렉팅 정가
+  ['20만원', '30만원', '42만원', '58만원'].forEach((p) => assert.match(page, new RegExp(p)));
+  assert.match(page, /추가금이 발생할 수 있어요/);
+});
