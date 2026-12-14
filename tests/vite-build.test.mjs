@@ -709,14 +709,15 @@ test('식전영상·무빙포스터 문의 링크는 카카오톡 채널(_bFLmX)
   assert.doesNotMatch(page, /오픈프로필/);
 });
 
-test('대게 보정공장 상담 링크는 sqhPztWi, 마레 스냅 상담 링크는 기존대로 유지', () => {
+test('대게 보정공장 상담 링크는 sqhPztWi, 마레 스냅 상담은 카카오 채널 1:1 채팅 링크', () => {
   const html = readFileSync(join(root, 'web', 'index.html'), 'utf8');
   const start = html.indexOf('id="partner-daegeretouch"');
   const page = html.slice(start, html.indexOf('id="partner-marketb"'));
   assert.match(page, /https:\/\/open\.kakao\.com\/o\/sqhPztWi/);
   assert.doesNotMatch(page, /sHiAqz0h/);
   const daege = html.slice(html.indexOf('id="partner-daege"'), start);
-  assert.match(daege, /https:\/\/open\.kakao\.com\/o\/sHiAqz0h/);
+  assert.match(daege, /https:\/\/pf\.kakao\.com\/_JfxoxmX\/chat/);
+  assert.doesNotMatch(daege, /open\.kakao\.com\/o\/sHiAqz0h/);
 });
 
 test('대게 보정공장: 촬영 상품 구매자 할인 항목이 없다', () => {
