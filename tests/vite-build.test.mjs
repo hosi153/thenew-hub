@@ -383,9 +383,9 @@ test('feature: partner list is ordered with requested businesses pinned to the t
   const webHtml = readFileSync(join(root, 'web', 'index.html'), 'utf8');
   const ids = [...webHtml.matchAll(/data-partner="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(
-    ids.slice(0, 6),
-    ['dailyclean', 'hanbok', 'invite', 'daege', 'daegeretouch', 'onto'],
-    '매일크린/느와한복/메리지포켓/Marée 마레(구 대게 사진관)/대부 보정공장/온투필름 순으로 최상단에 있어야 함',
+    ids.slice(0, 5),
+    ['dailyclean', 'hanbok', 'daege', 'daegeretouch', 'onto'],
+    '매일크린/느와한복/Marée 마레(구 대게 사진관)/대부 보정공장/온투필름 순으로 최상단에 있어야 함',
   );
 });
 
@@ -893,4 +893,9 @@ test('제휴업체: 기억을담다(식중영상, seq 23)', () => {
   assert.match(end, /m\.smartstore\.naver\.com\/thank-film\/products\/13895678731/);
   assert.match(end, /88,000원/);
   assert.match(end, /60,000원/);
+});
+
+test('제휴업체 메리지포켓 제거', () => {
+  const html = readFileSync(join(root, 'web', 'index.html'), 'utf8');
+  assert.doesNotMatch(html, /메리지포켓|partner-invite|data-partner="invite"/);
 });
