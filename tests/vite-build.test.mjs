@@ -883,3 +883,14 @@ test('제휴업체: 달리아플라워(플라워, seq 22) 제휴 할인가·링�
   ['20만원', '30만원', '42만원', '58만원'].forEach((p) => assert.match(page, new RegExp(p)));
   assert.match(page, /추가금이 발생할 수 있어요/);
 });
+
+test('제휴업체: 기억을담다(식중영상, seq 23)', () => {
+  const html = readFileSync(join(root, 'web', 'index.html'), 'utf8');
+  assert.match(html, /data-partner="memoryfilm" data-seq="23"><td><b>기억을담다<\/b><\/td><td><span class="hall-badge">식중영상<\/span>/);
+  const page = html.slice(html.indexOf('id="partner-memoryfilm"'));
+  const end = page.slice(0, page.indexOf('  </section>'));
+  assert.match(end, /https:\/\/open\.kakao\.com\/o\/sr0LUtXi/);
+  assert.match(end, /m\.smartstore\.naver\.com\/thank-film\/products\/13895678731/);
+  assert.match(end, /88,000원/);
+  assert.match(end, /60,000원/);
+});
