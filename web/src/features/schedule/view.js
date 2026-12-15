@@ -337,7 +337,13 @@ export function renderHomeWeek(){
 
 export function openHallDetail(id){
   scheduleState.viewingId = id;
-  const item = scheduleState.items.find(candidate=>candidate.id===id);
+  let item = scheduleState.items.find(candidate=>candidate.id===id);
+  if(!item){
+    // 달력은 달 단위로 따로 불러오므로, 지난 날짜 일정은 목록(오늘 이후만)에 없을 수 있다.
+    // 달력 캐시에서 찾아 목록에 합쳐 두면 상세·수정·삭제가 모두 같은 데이터로 동작한다.
+    item = Object.values(scheduleState.calendarMonthCache).flat().find(candidate=>candidate && candidate.id===id);
+    if(item) appendUniqueScheduleItems([item]);
+  }
   if(!item) return;
   document.getElementById('hd_code').textContent = item.code;
   document.getElementById('hd_hall').innerHTML = hallTag(item.hall);

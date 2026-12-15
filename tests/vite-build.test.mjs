@@ -899,3 +899,40 @@ test('제휴업체 메리지포켓 제거', () => {
   const html = readFileSync(join(root, 'web', 'index.html'), 'utf8');
   assert.doesNotMatch(html, /메리지포켓|partner-invite|data-partner="invite"/);
 });
+
+test('2026-12-16 개선: 지난 날짜 일정도 달력에서 상세가 열린다', () => {
+  const src = readFileSync(join(root, 'web', 'src', 'features', 'schedule', 'view.js'), 'utf8');
+  const fn = src.slice(src.indexOf('export function openHallDetail'));
+  assert.match(fn.slice(0, 800), /calendarMonthCache/, 'openHallDetail should fall back to the calendar month cache');
+});
+
+test('2026-12-16 개선: 팝업이 열린 채 뒤로가기를 누르면 팝업이 닫힌다', () => {
+  const modal = readFileSync(join(root, 'web', 'src', 'ui', 'modal.js'), 'utf8');
+  const main = readFileSync(join(root, 'web', 'src', 'main.js'), 'utf8');
+  assert.match(modal, /export function handleOverlayPopstate/);
+  assert.match(modal, /overlayGuard/);
+  assert.match(main, /handleOverlayPopstate\(/);
+  assert.doesNotMatch(main, /addEventListener\('popstate', routeFromHash\)/, 'popstate must check open popups first');
+});
+
+test('2026-12-16 개선: 짝꿍코드 상세에 복사 버튼', () => {
+  const html = readFileSync(join(root, 'web', 'index.html'), 'utf8');
+  const detail = html.slice(html.indexOf('id="codeDetailOverlay"'), html.indexOf('id="codeOverlay"'));
+  assert.match(detail, /onclick="copyMatchingCode\(\)"/);
+});
+
+test('2026-12-16 개선: 카톡 링크 미리보기(OG)와 파비콘', () => {
+  const html = readFileSync(join(root, 'web', 'index.html'), 'utf8');
+  assert.match(html, /property="og:title"/);
+  assert.match(html, /property="og:image" content="https:\/\/hosi153\.github\.io\/thenew-hub\/og-image\.png"/);
+  assert.match(html, /rel="icon" href="\.\/favicon\.svg"/);
+  assert.ok(existsSync(join(root, 'web', 'public', 'og-image.png')));
+  assert.ok(existsSync(join(root, 'web', 'public', 'favicon.svg')));
+});
+
+test('2026-12-16 개선: 11px 미만 글자 없음', () => {
+  const css = readFileSync(join(root, 'web', 'src', 'style.css'), 'utf8');
+  const html = readFileSync(join(root, 'web', 'index.html'), 'utf8');
+  const tiny = [...(css + html).matchAll(/font-size:\s*(\d+(?:\.\d+)?)px/g)].map((m) => Number(m[1])).filter((n) => n < 10.5);
+  assert.deepEqual(tiny, []);
+});

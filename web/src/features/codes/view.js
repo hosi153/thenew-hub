@@ -1,3 +1,4 @@
+import { copyText } from '../../ui/clipboard.js';
 import { withTimeout } from '../../data/firestore-rest.js';
 import { createPasswordFields } from '../../security/password.js';
 import { hideOverlay, showOverlay, verify } from '../../ui/modal.js';
@@ -167,6 +168,13 @@ export function openCodeDetail(id){
 }
 
 export function closeCodeDetail(){ hideOverlay('codeDetailOverlay'); }
+
+export async function copyMatchingCode(){
+  const item = matchingCodeState.items.find(candidate=>candidate.id===matchingCodeState.viewingId);
+  if(!item || !item.code) return;
+  const ok = await copyText(item.code);
+  toast(ok ? '짝꿍코드를 복사했어요' : '복사하지 못했어요. 길게 눌러 직접 복사해 주세요.');
+}
 
 export async function requestEditCode(){
   const item = matchingCodeState.items.find(candidate=>candidate.id===matchingCodeState.viewingId);

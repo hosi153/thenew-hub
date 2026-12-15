@@ -25,6 +25,7 @@ import { matchingCodeState } from './features/codes/state.js';
 import {
   closeCodeDetail,
   closeCodeModal,
+  copyMatchingCode,
   handleCodeSearchInput,
   initializeMatchingCodes,
   loadMoreCodes,
@@ -263,7 +264,7 @@ import { createPasswordFields } from './security/password.js';
 import { initPartnerFilter } from './features/partners/filter.js';
 
 /* ============ GENERIC PASSWORD PROMPT (Promise-based) ============ */
-import { showOverlay, hideOverlay, cancelPwPrompt, submitPwPrompt, verify } from './ui/modal.js';
+import { showOverlay, hideOverlay, cancelPwPrompt, submitPwPrompt, verify, handleOverlayPopstate } from './ui/modal.js';
 
 initPartnerFilter();
 
@@ -397,7 +398,11 @@ function routeFromHash(){
 }
 routeFromHash();
 /* 뒤로가기/앞으로가기: 탭·상세 화면 이동이 브라우저 기록에 쌓이므로 그대로 따라간다 */
-window.addEventListener('popstate', routeFromHash);
+/* 팝업이 열려 있으면 뒤로가기는 화면 이동 대신 팝업을 닫는다 (ui/modal.js 참고) */
+window.addEventListener('popstate', ()=>{
+  if(handleOverlayPopstate(overlay=>closeOverlayFromKeyboard(overlay))) return;
+  routeFromHash();
+});
 function goSub(name){ go('more'); openSub(name); }
 window.goSub = goSub;
 
@@ -643,6 +648,7 @@ window.closeHallModal = closeHallModal;
 window.closePartner = closePartner;
 window.closeSub = closeSub;
 window.copyChecklist = copyChecklist;
+window.copyMatchingCode = copyMatchingCode;
 window.copyChecklistLink = copyChecklistLink;
 window.go = go;
 window.handleCodeSearchInput = handleCodeSearchInput;

@@ -9,6 +9,7 @@ export function showOverlay(id){
   overlay._returnFocus = document.activeElement;
   overlay.setAttribute('aria-hidden','false');
   overlay.classList.add('show');
+  pushOverlayGuard();
   requestAnimationFrame(()=>{
     const focusTarget = overlay.querySelector('input:not([type="hidden"]), select, textarea, button');
     if(focusTarget) focusTarget.focus();
@@ -22,6 +23,40 @@ export function hideOverlay(id){
   const returnFocus = overlay._returnFocus;
   if(returnFocus && returnFocus.isConnected) returnFocus.focus();
   overlay._returnFocus = null;
+  scheduleOverlayGuardCleanup();
+}
+
+/* ---- 휴대폰 뒤로가기로 팝업 닫기 ----
+   팝업이 열리면 같은 주소로 기록을 하나 쌓아 둔다(overlayGuard). 뒤로가기를 누르면
+   그 기록만 빠지고, main.js의 popstate 처리기가 handleOverlayPopstate()로 맨 위
+   팝업을 닫는다. 팝업을 버튼으로 닫아 더 열린 팝업이 없으면 쌓아 둔 기록을 직접
+   되돌려, 다음 뒤로가기가 '아무 일도 안 일어나는' 한 번이 되지 않게 한다. */
+let ignoredPops = 0;
+function openOverlays(){ return Array.from(document.querySelectorAll('.overlay.show')); }
+function onGuardEntry(){ return !!(history.state && history.state.overlayGuard); }
+function pushOverlayGuard(){
+  if(!history.pushState || onGuardEntry()) return;
+  history.pushState({overlayGuard:true}, '', location.href);
+}
+function scheduleOverlayGuardCleanup(){
+  // 닫자마자 다른 팝업이 이어서 열리는 흐름(상세 → 수정)이 있어 한 틱 뒤에 확인한다.
+  setTimeout(()=>{
+    if(openOverlays().length===0 && onGuardEntry()){
+      ignoredPops++;
+      history.back();
+    }
+  }, 0);
+}
+/* popstate 때 부른다. 팝업 관련 기록 이동이면 처리하고 true를 돌려준다. */
+export function handleOverlayPopstate(closeOverlay){
+  if(ignoredPops>0){ ignoredPops--; return true; }
+  const open = openOverlays();
+  if(!open.length) return false;
+  const pw = document.getElementById('pwOverlay');
+  const top = pw && pw.classList.contains('show') ? pw : open[open.length-1];
+  closeOverlay(top);
+  if(openOverlays().length>0) pushOverlayGuard();
+  return true;
 }
 let pwResolver = null;
 export function askPassword(title){

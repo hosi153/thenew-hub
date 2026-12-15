@@ -4,7 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>더뉴컨벤션 예신예랑 정보공유</title>
+<meta name="description" content="더뉴컨벤션에서 결혼하시는 분들을 위한 정보 공유 공간 — 홀 일정, 짝꿍코드, 제휴업체, 준비 체크리스트">
 <meta name="theme-color" content="#f4f5f8">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="더뉴컨벤션 예신예랑 정보공유">
+<meta property="og:title" content="더뉴컨벤션 예신예랑 정보공유">
+<meta property="og:description" content="홀 일정 · 짝꿍코드 · 제휴업체 · 준비 체크리스트를 한곳에서">
+<meta property="og:url" content="https://hosi153.github.io/thenew-hub/">
+<meta property="og:image" content="https://hosi153.github.io/thenew-hub/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -569,7 +580,7 @@
             <img src="/images/partners/reborn/2단-가로형.jpg" alt="디자인바이리본 2단 가로형 청첩장 디자인 샘플" loading="lazy" data-action="bouquet-zoom" role="button" tabindex="0">
           </div>
         </div>
-        <p class="muted" style="margin:14px 0 0; font-size:11px;">※ 모든 디자인의 저작권은 디자인바이리본에 있습니다.</p>
+        <p class="muted" style="margin:14px 0 0; font-size:12px;">※ 모든 디자인의 저작권은 디자인바이리본에 있습니다.</p>
       </div>
     </div>
 
@@ -1340,7 +1351,7 @@
         <textarea id="h_memo" rows="2" maxlength="300" placeholder="선택 입력"></textarea>
       </div>
       <div class="field" id="h_pw_field">
-        <label for="h_password">비밀번호 <span class="req">*</span> <span style="font-weight:400; color:var(--ink-soft); font-size:11.5px;">(나중에 수정·삭제할 때 필요해요)</span></label>
+        <label for="h_password">비밀번호 <span class="req">*</span> <span style="font-weight:400; color:var(--ink-soft); font-size:12.5px;">(나중에 수정·삭제할 때 필요해요)</span></label>
         <input type="password" id="h_password" minlength="4" maxlength="128" placeholder="4자 이상 숫자/영문" required>
       </div>
       <div class="actions">
@@ -1358,7 +1369,9 @@
     <div class="field"><label>업체명</label><p id="cd_vendor" style="font-size:15px; font-weight:600;"></p></div>
     <div class="field"><label>카테고리</label><p id="cd_category" style="font-size:15px;"></p></div>
     <div class="field"><label>공유자 (오픈카톡아이디)</label><p id="cd_sharer" style="font-size:15px;"></p></div>
-    <div class="field"><label>짝꿍코드</label><p id="cd_code" style="font-size:15px;"></p></div>
+    <div class="field"><label>짝꿍코드</label>
+      <div class="copy-row"><p id="cd_code" style="font-size:15px;"></p><button type="button" class="btn btn-outline btn-sm" onclick="copyMatchingCode()" aria-label="짝꿍코드 복사">복사</button></div>
+    </div>
     <div class="actions">
       <button type="button" class="btn btn-outline" onclick="requestEditCode()">수정</button>
       <button type="button" class="btn btn-danger" onclick="requestDeleteCode()">삭제</button>
@@ -1397,7 +1410,7 @@
         <input type="text" id="c_code" maxlength="120" placeholder="예: 261017도화" required>
       </div>
       <div class="field" id="c_pw_field">
-        <label for="c_password">비밀번호 <span class="req">*</span> <span style="font-weight:400; color:var(--ink-soft); font-size:11.5px;">(나중에 수정·삭제할 때 필요해요)</span></label>
+        <label for="c_password">비밀번호 <span class="req">*</span> <span style="font-weight:400; color:var(--ink-soft); font-size:12.5px;">(나중에 수정·삭제할 때 필요해요)</span></label>
         <input type="password" id="c_password" minlength="4" maxlength="128" placeholder="4자 이상 숫자/영문" required>
       </div>
       <div class="actions">
@@ -1462,7 +1475,7 @@
           <input type="text" id="ck_ownerId" maxlength="40" placeholder="예: 2610도화" required style="flex:1;">
           <button type="button" class="btn btn-outline" onclick="loadMyChecklist()" style="flex:0 0 auto; padding:0 16px;">불러오기</button>
         </div>
-        <p class="muted" style="margin:6px 0 0; font-size:11.5px;">이미 작성한 아이디면 불러오기로 수정, 처음이면 그대로 새로 작성하세요.</p>
+        <p class="muted" style="margin:6px 0 0; font-size:12.5px;">이미 작성한 아이디면 불러오기로 수정, 처음이면 그대로 새로 작성하세요.</p>
       </div>
 
       <label class="past-toggle" style="margin:14px 0 16px; width:100%; align-items:flex-start;">
@@ -1475,7 +1488,7 @@
       </div>
 
       <div class="field" id="ck_pw_field">
-        <label for="ck_password">비밀번호 <span class="req">*</span> <span style="font-weight:400; color:var(--ink-soft); font-size:11.5px;">(나중에 수정·삭제할 때 필요해요)</span></label>
+        <label for="ck_password">비밀번호 <span class="req">*</span> <span style="font-weight:400; color:var(--ink-soft); font-size:12.5px;">(나중에 수정·삭제할 때 필요해요)</span></label>
         <input type="password" id="ck_password" minlength="4" maxlength="128" placeholder="4자 이상 숫자/영문" required>
       </div>
       <div class="actions">
@@ -1516,7 +1529,7 @@
         <input type="text" id="insta_id" maxlength="60" placeholder="@아이디 또는 인스타그램 주소 붙여넣기 가능" required>
       </div>
       <div class="field" id="insta_pw_field">
-        <label for="insta_password">비밀번호 <span class="req">*</span> <span style="font-weight:400; color:var(--ink-soft); font-size:11.5px;">(나중에 수정·삭제할 때 필요해요)</span></label>
+        <label for="insta_password">비밀번호 <span class="req">*</span> <span style="font-weight:400; color:var(--ink-soft); font-size:12.5px;">(나중에 수정·삭제할 때 필요해요)</span></label>
         <input type="password" id="insta_password" minlength="4" maxlength="128" placeholder="4자 이상 숫자/영문" required>
       </div>
       <div class="actions">
