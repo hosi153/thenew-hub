@@ -52,3 +52,19 @@ test('rules: anyone may add a well-formed 체험단 item, only the admin may cha
   assert.match(rules, /match \/trialCampaigns\/\{id\} \{\s*allow read: if true;\s*allow create: if trialOk\(\);\s*allow update: if trialOk\(\) && adminProvenNow\('trialCampaigns', id\);\s*allow delete: if adminProvenNow\('trialCampaigns', id\);/);
   assert.match(rules, /hasOnly\(\['category', 'name', 'summary', 'link'/);
 });
+
+test('체험단 목록: 테이블, 마감 지난 글 숨김, 최신순', async () => {
+  const { readFileSync } = await import('node:fs');
+  const view = readFileSync(new URL('../web/src/features/trials/view.js', import.meta.url), 'utf8');
+  assert.match(view, /<table class="list-table trial-list-table">/);
+  assert.doesNotMatch(view, /지난 체험단/);
+  assert.match(view, /sortTrials\(trialState\.items\)\.filter\(i=>isTrialOpen\(i, today\)\)/);
+  const items = [
+    { id:'a', collectedAt:'2026-12-10', createdAt:'2026-12-10T01:00:00Z' },
+    { id:'b', collectedAt:'2026-12-17', createdAt:'2026-12-17T01:00:00Z' },
+    { id:'c', collectedAt:'2026-12-17', createdAt:'2026-12-17T05:00:00Z' },
+  ];
+  assert.deepEqual(sortTrials(items).map(i=>i.id), ['c','b','a']);
+  assert.equal(isTrialOpen({ deadline:'2026-12-16' }, '2026-12-17'), false);
+  assert.equal(isTrialOpen({ deadline:'2026-12-17' }, '2026-12-17'), true);
+});

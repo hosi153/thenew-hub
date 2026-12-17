@@ -4,7 +4,7 @@
          addedBy source */
 export const TRIAL_CATEGORIES = ['아이폰스냅', '본식스냅', '서브스냅', '드레스스냅', '헤메', '부케', '드레스', '축가', '사회', '영상', '기타'];
 
-/* 마감일이 없는 글은 수집하고 이 기간이 지나면 '지난 체험단'으로 내려간다 */
+/* 마감일이 없는 글은 수집하고 이 기간이 지나면 목록에서 빠진다 (DB에는 남음) */
 export const NO_DEADLINE_DAYS = 30;
 
 export function todayIso(now = new Date()){

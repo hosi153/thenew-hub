@@ -40,35 +40,32 @@ export function setTrialFilter(category){
   renderTrials();
 }
 
-function trialCard(item, past){
-  return `<div class="card trial-card${past ? ' past' : ''}" role="button" tabindex="0" data-action="trial-detail" data-id="${escapeAttr(item.id)}">
-    <div class="trial-top"><span class="hall-badge">${escapeHtml(item.category)}</span>${item.deadline ? `<span class="trial-deadline">~${shortDate(item.deadline)}</span>` : ''}</div>
-    <div class="trial-name">${escapeHtml(item.name)}</div>
-    ${item.summary ? `<div class="trial-summary">${escapeHtml(item.summary)}</div>` : ''}
-    <div class="trial-meta">${item.collectedAt ? `수집 ${shortDate(item.collectedAt)}` : ''}</div>
-  </div>`;
+function trialRow(item){
+  return `<tr class="rowitem" data-action="trial-detail" data-id="${escapeAttr(item.id)}" tabindex="0">
+    <td class="trial-cat">${escapeHtml(item.category)}</td>
+    <td class="trial-main"><div class="trial-name">${escapeHtml(item.name)}</div>${item.summary ? `<div class="trial-summary">${escapeHtml(item.summary)}</div>` : ''}</td>
+    <td class="trial-due">${item.deadline ? `~${shortDate(item.deadline)}` : '<span class="trial-nodue">원문 확인</span>'}</td>
+  </tr>`;
 }
 
+/* 마감이 지난 글은 화면에서 뺀다 (DB에서는 지우지 않음). 최신 수집순. */
 export function renderTrials(){
   const chips = document.getElementById('trialChips');
   const list = document.getElementById('trialList');
   if(!chips || !list) return;
   if(!trialState.loaded){ list.innerHTML = '<div class="loading">불러오는 중...</div>'; return; }
-  const cats = categoriesInUse(trialState.items);
+  const today = todayIso();
+  const openItems = sortTrials(trialState.items).filter(i=>isTrialOpen(i, today));
+  const cats = categoriesInUse(openItems);
   if(!cats.includes(trialState.filter)) trialState.filter = '전체';
   chips.innerHTML = cats.map(c=>`<button type="button" class="chip ${c===trialState.filter?'active':''}" data-trial-filter="${escapeAttr(c)}">${escapeHtml(c)}</button>`).join('');
 
-  const today = todayIso();
-  const filtered = sortTrials(trialState.items).filter(i=>trialState.filter==='전체' || i.category===trialState.filter);
-  const open = filtered.filter(i=>isTrialOpen(i, today));
-  const past = filtered.filter(i=>!isTrialOpen(i, today));
-  let html = open.length
-    ? open.map(i=>trialCard(i, false)).join('')
+  const rows = openItems.filter(i=>trialState.filter==='전체' || i.category===trialState.filter);
+  list.innerHTML = rows.length
+    ? `<div class="table-wrap trial-table-wrap"><table class="list-table trial-list-table">
+        <thead><tr><th>분류</th><th>업체 · 내용</th><th>마감</th></tr></thead>
+        <tbody>${rows.map(trialRow).join('')}</tbody></table></div>`
     : `<div class="empty">${trialState.items.length ? '지금 모집 중인 체험단이 없어요.' : '아직 올라온 체험단이 없어요.'}</div>`;
-  if(past.length){
-    html += `<details class="fold trial-past"><summary><h3>지난 체험단 ${past.length}건</h3></summary>${past.map(i=>trialCard(i, true)).join('')}</details>`;
-  }
-  list.innerHTML = html;
 }
 
 document.getElementById('trialChips')?.addEventListener('click', e=>{
