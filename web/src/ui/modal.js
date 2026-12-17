@@ -14,7 +14,10 @@ export function showOverlay(id){
   pushOverlayGuard();
   requestAnimationFrame(()=>{
     const focusTarget = overlay.querySelector('input:not([type="hidden"]), select, textarea, button');
-    if(focusTarget) focusTarget.focus();
+    // preventScroll: 긴 팝업에서 아래쪽 버튼에 포커스가 가며 내용이 바닥까지 내려가 보이던 문제
+    if(focusTarget) focusTarget.focus({ preventScroll:true });
+    const modal = overlay.querySelector('.modal');
+    if(modal) modal.scrollTop = 0;
   });
 }
 export function hideOverlay(id){
