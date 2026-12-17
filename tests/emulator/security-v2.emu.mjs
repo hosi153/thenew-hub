@@ -218,3 +218,55 @@ test('collections outside the list stay closed', async () => {
   assert.equal((await anonGet('randomStuff/x')).status, 403);
   assert.equal((await anonGet('meta/x')).status, 404);
 });
+
+/* 체험단 모음 (trialCampaigns): 누구나 형식에 맞게 추가, 수정·삭제는 관리자만 */
+const TRIAL = { category: '아이폰스냅', name: '테스트스냅', summary: '무료 촬영', link: 'https://www.threads.com/@x/post/abc', collectedAt: '2026-12-17', createdAt: '2026-12-17T00:00:00.000Z', addedBy: '뮤즈', source: 'threads' };
+
+test('trialCampaigns: anyone can read and add a well-formed item', async () => {
+  await secureSave('trialCampaigns', 't1', TRIAL);
+  const got = await ownerGet('trialCampaigns/t1');
+  assert.equal(got.name, '테스트스냅');
+  const res = await anonGet('trialCampaigns/t1');
+  assert.equal(res.status, 200);
+  const list = await realFetch(`${base}/${db}/trialCampaigns`);
+  assert.equal(list.status, 200);
+});
+
+test('trialCampaigns: malformed items are refused', async () => {
+  const bad = [
+    { ...TRIAL, link: 'javascript:alert(1)' },
+    { ...TRIAL, link: 'http://insecure.example' },
+    { ...TRIAL, name: '' },
+    { ...TRIAL, category: 'x'.repeat(21) },
+    { ...TRIAL, deadline: '내일' },
+    { ...TRIAL, pwHash: 'a'.repeat(64) },
+    { ...TRIAL, extra: 'nope' },
+  ];
+  for(const [i, data] of bad.entries()){
+    const r = await anonCommit([{ update: { name: name(`trialCampaigns/bad${i}`), fields: toFirestoreFields(data) }, currentDocument: { exists: false } }]);
+    assert.equal(r.status, 403, `bad item ${i} should be refused`);
+  }
+});
+
+test('trialCampaigns: edit and delete need the admin password', async () => {
+  let r = await anonCommit([{ update: { name: name('trialCampaigns/t1'), fields: toFirestoreFields({ ...TRIAL, name: 'hacked' }) } }]);
+  assert.equal(r.status, 403, 'edit without proof');
+  r = await anonCommit([{ delete: name('trialCampaigns/t1') }]);
+  assert.equal(r.status, 403, 'delete without proof');
+  const wrong = await computeProofs({}, 'not-admin');
+  assert.equal((await proveOnServer('trialCampaigns', 't1', wrong)).denied, true);
+  const admin = await computeProofs({}, TEST_ADMIN_PW);
+  assert.equal((await proveOnServer('trialCampaigns', 't1', admin)).ok, true);
+  rememberCredential('trialCampaigns', 't1', admin);
+  await secureSave('trialCampaigns', 't1', { ...TRIAL, summary: '마감' });
+  assert.equal((await ownerGet('trialCampaigns/t1')).summary, '마감');
+  rememberCredential('trialCampaigns', 't1', admin);
+  await secureDelete('trialCampaigns', 't1');
+  assert.equal(await ownerGet('trialCampaigns/t1'), null);
+});
+
+test('trialCampaigns: no vault can be planted for it', async () => {
+  await secureSave('trialCampaigns', 't2', TRIAL);
+  const r = await anonCommit([{ update: { name: name('pwVault/trialCampaigns/h/t2'), fields: toFirestoreFields({ pwHash: 'c'.repeat(64) }) } }]);
+  assert.equal(r.status, 403);
+});

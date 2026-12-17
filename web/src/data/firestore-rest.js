@@ -133,6 +133,8 @@ export async function readWithFallback(collection){
       const snap = await withTimeout(db.collection(collection).get(), SDK_ATTEMPT_MS);
       return snap.docs.map(d=>({id:d.id, ...d.data()}));
     }catch(e1){
+      /* 권한 거부는 연결 문제가 아니므로 다른 화면의 연결 방식은 그대로 둔다 */
+      if(e1 && e1.code === 'permission-denied') throw e1;
       console.warn(`SDK read of ${collection} failed, switching to REST for this session:`, e1);
       sdkTransportBlocked = true;
     }

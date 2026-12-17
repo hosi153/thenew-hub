@@ -148,11 +148,16 @@ export function splitForStorage(collection, data){
   return { pwHash, publicData, privateItems };
 }
 
+/* Collections whose entries carry no password of their own: anyone may add
+   one (the rules check its shape), and only the admin password can edit or
+   delete it. They have no vault document. */
+export const ADMIN_ONLY_COLLECTIONS = new Set(['trialCampaigns']);
+
 /* Create (no credential for this id) or update (credential from verify()). */
 export async function secureSave(collection, id, data){
   const cred = getCredential(collection, id);
   const { pwHash, publicData, privateItems } = splitForStorage(collection, data);
-  if(!cred && !pwHash){
+  if(!cred && !pwHash && !ADMIN_ONLY_COLLECTIONS.has(collection)){
     /* Every new entry carries password fields, so this is an edit whose
        password check has expired (or never happened). */
     const err = new Error('password-required');
@@ -191,8 +196,8 @@ export async function secureDelete(collection, id){
   const writes = [
     proofWrite(collection, id, cred),
     { delete: docName(collection, id) },
-    { delete: vaultName(collection, id) },
   ];
+  if(!ADMIN_ONLY_COLLECTIONS.has(collection)) writes.push({ delete: vaultName(collection, id) });
   if(collection === 'prepChecklist') writes.push({ delete: privateName(id) });
   await commit(writes);
   await clearProof(collection, id);

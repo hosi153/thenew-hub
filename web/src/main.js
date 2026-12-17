@@ -75,7 +75,7 @@ function forceRerenderIfReady(){
       const hallsPageActive = document.getElementById('page-halls').classList.contains('active');
       if(hallsPageActive && scheduleState.view==='calendar') renderCalendar();
       else renderHalls();
-      renderCodes(); renderChecklistList(); renderInstaList();
+      renderCodes(); renderChecklistList(); renderInstaList(); renderTrials();
     }catch(e){ console.error('forceRerenderIfReady failed:', e); }
   }
 }
@@ -287,6 +287,8 @@ async function init(){
     initializeChecklists(),
     // ---- Insta shares: small collection, seeded with launch data ----
     initializeInstaShares(),
+    // ---- 체험단: 작은 모음, 한 번에 불러옴 ----
+    initializeTrials(),
   ]);
   if(scheduleInitResult.usingSeedFallback) isUsingSeedFallback = true;
   if(codesInitResult.usingSeedFallback) isUsingSeedFallback = true;
@@ -298,6 +300,7 @@ async function init(){
     renderCodes();
     renderChecklistList();
     renderInstaList();
+    renderTrials();
     if(document.getElementById('page-halls').classList.contains('active') && scheduleState.view==='calendar') renderCalendar();
     if(isUsingSeedFallback){
       toast('실시간 데이터 연결이 늦어 기본 데이터를 먼저 보여드려요. 다시 연결하는 중이에요.', 6000);
@@ -379,13 +382,15 @@ function go(page){
     else if(page==='halls') (scheduleState.view==='calendar' ? renderCalendar() : renderHalls());
     else if(page==='codes') renderCodes();
   }
+  if(page==='trials') renderTrials();
 }
 document.getElementById('fab').style.display='none';
 
 /* ============ DEEP LINK ROUTING (for Kakao chatbot commands) ============
    Opening the shared link with a #hash jumps straight to that tab, and
    optionally a sub-target after a slash:
-   #home  #halls  #codes  #partners  #more
+   #home  #halls  #codes  #partners  #trials  #more
+   #trials (= #체험단, ?tab=체험단, ?tab=trials) — 체험단 모음
    #partners/<seq>               — jumps straight to that partner's detail (예: #partners/20)
    #more/hallinfo  #more/terms  #more/bouquet  #more/parking
    #more/<seq>  (1 주차, 2 홀 기본정보, 3 용어, 4 부케, 5 체크리스트, 6 인스타)
@@ -411,8 +416,27 @@ function resolveSubKey(key){
   return document.getElementById('sub-'+key) ? key : null;
 }
 function seqOf(selector){ const el = document.querySelector(selector); return (el && el.dataset.seq) || null; }
+/* 체험단 바로가기: #체험단 또는 ?tab=체험단 / ?tab=trials 로 들어와도 #trials 로 연다 */
+const PAGE_ALIASES = { '체험단':'trials', 'trial':'trials' };
+function normalizeEntryLink(){
+  try{
+    const params = new URLSearchParams(location.search);
+    const tab = params.get('tab');
+    if(tab && !location.hash){
+      const page = PAGE_ALIASES[tab] || tab;
+      params.delete('tab');
+      const rest = params.toString();
+      history.replaceState(null, '', location.pathname + (rest ? '?'+rest : '') + '#' + page);
+    }
+    let hash = (location.hash || '').replace('#','');
+    try{ hash = decodeURIComponent(hash); }catch(e){ /* keep as is */ }
+    const [head, ...tail] = hash.split('/');
+    if(PAGE_ALIASES[head]) history.replaceState(null, '', location.pathname + location.search + '#' + [PAGE_ALIASES[head], ...tail].join('/'));
+  }catch(e){ console.warn('entry link normalize failed:', e); }
+}
+normalizeEntryLink();
 function routeFromHash(){
-  const valid = ['home','halls','codes','partners','more'];
+  const valid = ['home','halls','codes','partners','trials','more'];
   const raw = (location.hash || '').replace('#','');
   const [page, sub, subId] = raw.split('/');
   if(!valid.includes(page)) return;
@@ -435,6 +459,7 @@ routeFromHash();
 /* 팝업이 열려 있으면 뒤로가기는 화면 이동 대신 팝업을 닫는다 (ui/modal.js 참고) */
 window.addEventListener('popstate', ()=>{
   if(handleOverlayPopstate(overlay=>closeOverlayFromKeyboard(overlay))) return;
+  normalizeEntryLink();
   routeFromHash();
 });
 function goSub(name){ go('more'); openSub(name); }
@@ -533,6 +558,16 @@ import {
   requestEditInsta,
 } from './features/insta/view.js';
 
+import {
+  closeTrialDetail,
+  closeTrialForm,
+  initializeTrials,
+  openTrialDetail,
+  openTrialForm,
+  renderTrials,
+  requestDeleteTrial,
+} from './features/trials/view.js';
+
 function escapeHtml(str){
   const div = document.createElement('div');
   div.textContent = str || '';
@@ -550,6 +585,7 @@ function runDataAction(target){
   else if(action==='code-detail') openCodeDetail(target.dataset.id);
   else if(action==='checklist-detail') openChecklistDetail(target.dataset.id);
   else if(action==='insta-detail') openInstaDetail(target.dataset.id);
+  else if(action==='trial-detail') openTrialDetail(target.dataset.id);
   else if(action==='calendar-date') calSelectDate(target.dataset.date);
   else if(action==='partner') openPartner(target.dataset.partner);
   else if(action==='subpage') openSub(target.dataset.subpage);
@@ -593,6 +629,8 @@ const OVERLAY_CLOSERS = {
   checklistFormOverlay: closeChecklistFormModal,
   instaDetailOverlay: closeInstaDetail,
   instaFormOverlay: closeInstaFormModal,
+  trialDetailOverlay: closeTrialDetail,
+  trialFormOverlay: closeTrialForm,
   bqLightboxOverlay: closeBouquetLightbox,
 };
 document.querySelectorAll('.overlay').forEach(ov=>{
@@ -695,6 +733,10 @@ window.closeInstaFormModal = closeInstaFormModal;
 window.openInstaEntry = openInstaEntry;
 window.requestDeleteInsta = requestDeleteInsta;
 window.requestEditInsta = requestEditInsta;
+window.openTrialForm = openTrialForm;
+window.closeTrialForm = closeTrialForm;
+window.closeTrialDetail = closeTrialDetail;
+window.requestDeleteTrial = requestDeleteTrial;
 window.renderCodes = renderCodes;
 window.renderHalls = renderHalls;
 window.requestDeleteChecklist = requestDeleteChecklist;

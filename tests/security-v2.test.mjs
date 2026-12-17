@@ -48,7 +48,7 @@ test('every password check names its collection so the server can verify it', ()
     let src;
     try{ src = readFileSync(new URL(`${feature}/view.js`, dir), 'utf8'); }catch{ continue; }
     for(const m of src.matchAll(/await verify\(([^)]*)\)/g)){
-      assert.match(m[1], /,\s*'(hallSchedule|matchingCodes|prepChecklist|instaShares)'/, `${feature}: verify(${m[1]})`);
+      assert.match(m[1], /,\s*'(hallSchedule|matchingCodes|prepChecklist|instaShares|trialCampaigns)'/, `${feature}: verify(${m[1]})`);
     }
   }
 });

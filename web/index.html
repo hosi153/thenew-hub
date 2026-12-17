@@ -977,6 +977,16 @@
   </section>
 
   <!-- ================= MORE / INFO HUB ================= -->
+  <!-- ================= TRIALS (체험단) ================= -->
+  <section class="page" id="page-trials">
+    <div class="kicker">FREE TRIALS</div><div class="section-title">체험단 모음</div>
+    <p class="section-sub">스레드 등에 올라온 웨딩 체험단·무료 촬영 모집 글을 모았어요. 신청 조건과 마감은 원문에서 꼭 확인해 주세요.</p>
+    <div class="chiprow" id="trialChips"></div>
+    <div id="trialList"><div class="loading">불러오는 중...</div></div>
+    <button class="btn btn-outline btn-block" onclick="openTrialForm()" style="margin-top:6px;">체험단 글 올리기</button>
+  </section>
+
+  <!-- ================= MORE ================= -->
   <section class="page" id="page-more">
 
     <div id="more-menu">
@@ -1543,6 +1553,59 @@
 </div>
 
 
+<!-- ---------------- Trial Detail ---------------- -->
+<div class="overlay" id="trialDetailOverlay" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="trial_d_name">
+    <div class="field"><span class="hall-badge" id="trial_d_category"></span></div>
+    <h2 id="trial_d_name"></h2>
+    <div class="field"><label>내용</label><p id="trial_d_summary" style="font-size:14.5px; line-height:1.6;"></p></div>
+    <div class="field"><label>마감</label><p id="trial_d_deadline" style="font-size:14px;"></p></div>
+    <div class="field"><label>수집</label><p id="trial_d_collected" style="font-size:14px; color:var(--ink-soft);"></p></div>
+    <a id="trial_d_open" class="btn btn-primary btn-block" href="#" target="_blank" rel="noopener noreferrer" style="margin-top:6px;">원문 보기 ↗</a>
+    <div class="actions">
+      <button type="button" class="btn btn-danger" onclick="requestDeleteTrial()">삭제 (관리자)</button>
+      <button type="button" class="btn btn-primary" onclick="closeTrialDetail()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ---------------- Trial Add Modal ---------------- -->
+<div class="overlay" id="trialFormOverlay" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="trialFormTitle">
+    <h2 id="trialFormTitle">체험단 글 올리기</h2>
+    <form id="trialForm">
+      <div class="field">
+        <label for="trial_category">분류 <span class="req">*</span></label>
+        <input type="text" id="trial_category" list="trialCategoryList" maxlength="20" placeholder="예: 아이폰스냅" required>
+        <datalist id="trialCategoryList">
+          <option value="아이폰스냅"><option value="본식스냅"><option value="서브스냅"><option value="드레스스냅"><option value="헤메"><option value="부케"><option value="드레스"><option value="축가"><option value="사회"><option value="영상"><option value="기타">
+        </datalist>
+      </div>
+      <div class="field">
+        <label for="trial_name">업체·계정 이름 <span class="req">*</span></label>
+        <input type="text" id="trial_name" maxlength="60" placeholder="예: 어레브스냅" required>
+      </div>
+      <div class="field">
+        <label for="trial_summary">내용</label>
+        <input type="text" id="trial_summary" maxlength="300" placeholder="예: 선착순 3명 무료, 서울·수도권">
+      </div>
+      <div class="field">
+        <label for="trial_link">원문 링크 <span class="req">*</span></label>
+        <input type="url" id="trial_link" maxlength="500" placeholder="https://www.threads.com/..." required>
+      </div>
+      <div class="field">
+        <label for="trial_deadline">마감일 <span style="font-weight:400; color:var(--ink-soft); font-size:12.5px;">(모르면 비워 두세요. 30일 뒤 지난 체험단으로 옮겨져요)</span></label>
+        <input type="date" id="trial_deadline">
+      </div>
+      <p style="font-size:12.5px; color:var(--ink-soft); margin:0 0 4px;">올린 글은 관리자만 고치거나 지울 수 있어요.</p>
+      <div class="actions">
+        <button type="button" class="btn btn-outline" onclick="closeTrialForm()">취소</button>
+        <button type="submit" class="btn btn-primary">올리기</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <button class="fab" id="fab" aria-label="현재 목록에 항목 추가" onclick="openAddModal()">+</button>
 
 <nav class="bottom">
@@ -1561,6 +1624,10 @@
   <button class="nav-btn" data-page="partners" onclick="go('partners')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
     <span class="lb">제휴업체</span>
+  </button>
+  <button class="nav-btn" data-page="trials" onclick="go('trials')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>
+    <span class="lb">체험단</span>
   </button>
   <button class="nav-btn" data-page="more" onclick="go('more')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg>
