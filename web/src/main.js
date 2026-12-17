@@ -359,6 +359,14 @@ function go(page){
   const navBtn = document.querySelector(`nav.bottom button[data-page="${page}"]`);
   if(navBtn){ navBtn.classList.add('active'); navBtn.setAttribute('aria-current','page'); }
   document.getElementById('fab').style.display = (page==='halls'||page==='codes') ? 'flex' : 'none';
+  // 하단 탭을 다시 누르면 상세 화면이 아니라 그 탭의 첫 목록으로 돌아간다
+  if(page==='more'){
+    document.getElementById('more-menu').style.display='block';
+    document.querySelectorAll('#page-more .subpage').forEach(s=>s.classList.remove('active'));
+  }else if(page==='partners'){
+    document.getElementById('partners-menu').style.display='block';
+    document.querySelectorAll('#page-partners .subpage').forEach(s=>s.classList.remove('active'));
+  }
   window.scrollTo(0,0);
   pushHash(page);
 

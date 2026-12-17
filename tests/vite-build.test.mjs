@@ -348,11 +348,13 @@ test('feature: Instagram-share list exists with 닉네임/인스타 아이디/�
 test('bugfix: insta share list wraps long underscore-heavy handles instead of overflowing horizontally', () => {
   const css = readFileSync(join(root, 'web', 'src', 'style.css'), 'utf8');
   const instaCols = css.slice(css.indexOf('table.insta-list-table th:nth-child(1)'), css.indexOf('table.insta-list-table th:nth-child(3)'));
-  // word-break:break-word alone doesn't break inside long underscore-joined
-  // strings (no natural break point), so the id/nickname columns need
-  // break-all/overflow-wrap:anywhere too.
-  assert.match(instaCols, /word-break:break-all/);
+  // overflow-wrap:anywhere breaks a long underscore-joined handle only when it
+  // can't fit; break-all (2026-12-17 2차) split ordinary handles mid-word on
+  // narrow screens, so it must not come back.
   assert.match(instaCols, /overflow-wrap:anywhere/);
+  assert.doesNotMatch(instaCols, /word-break:break-all/);
+  // the date column keeps one line so it never overlaps the nickname
+  assert.match(css, /table\.insta-list-table td:nth-child\(3\)\{[^}]*white-space:nowrap/);
 });
 
 test('bugfix: seeded insta entries sort newest-first matching the order the person pasted them in (bottom of their list = most recent)', () => {
@@ -935,4 +937,36 @@ test('2026-12-16 개선: 11px 미만 글자 없음', () => {
   const html = readFileSync(join(root, 'web', 'index.html'), 'utf8');
   const tiny = [...(css + html).matchAll(/font-size:\s*(\d+(?:\.\d+)?)px/g)].map((m) => Number(m[1])).filter((n) => n < 10.5);
   assert.deepEqual(tiny, []);
+});
+
+test('2026-12-17 2차: 첫 로딩 실패 시 기본 데이터는 화면에만 쓰고 실제 데이터로 다시 연결한다', () => {
+  const sched = readFileSync(join(root, 'web', 'src', 'features', 'schedule', 'view.js'), 'utf8');
+  const codes = readFileSync(join(root, 'web', 'src', 'features', 'codes', 'view.js'), 'utf8');
+  const main = readFileSync(join(root, 'web', 'src', 'main.js'), 'utf8');
+  assert.doesNotMatch(sched, /seedSchedules\(/);
+  assert.doesNotMatch(codes, /seedMatchingCodes\(/);
+  assert.match(sched, /export async function retryScheduleLiveLoad/);
+  assert.match(codes, /export async function retryMatchingCodeLiveLoad/);
+  assert.match(main, /scheduleLiveRetry\(\)/);
+});
+
+test('2026-12-17 2차: 본문 글꼴은 내려받지 않고, 사진은 WebP 미리보기를 쓴다', () => {
+  const html = readFileSync(join(root, 'web', 'index.html'), 'utf8');
+  assert.doesNotMatch(html, /family=Noto\+Sans\+KR/);
+  assert.match(html, /family=Noto\+Serif\+KR:wght@700[^"]*&text=/);
+  const imgs = html.match(/<img [^>]*src="\/images\/[^"]+"[^>]*>/g) || [];
+  assert.ok(imgs.length >= 60);
+  for(const tag of imgs){
+    const m = tag.match(/srcset="(\/images\/thumb\/[^ ]+\.webp) \d+w"/);
+    assert.ok(m, `missing webp thumb: ${tag.slice(0,80)}`);
+    assert.ok(existsSync(join(root, 'web', 'public', m[1])), m[1]);
+    assert.match(tag, / width="\d+" height="\d+"/);
+  }
+});
+
+test('2026-12-17 2차: 하단 탭을 다시 누르면 상세가 아니라 목록으로 돌아간다', () => {
+  const main = readFileSync(join(root, 'web', 'src', 'main.js'), 'utf8');
+  const go = main.slice(main.indexOf('function go(page){'), main.indexOf('pushHash(page);', main.indexOf('function go(page){')));
+  assert.match(go, /more-menu'\)\.style\.display='block'/);
+  assert.match(go, /partners-menu'\)\.style\.display='block'/);
 });

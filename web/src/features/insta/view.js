@@ -120,7 +120,7 @@ export function renderInstaList(){
   // user-typed date, so this can't be gamed to sit at the top.
   const sorted = instaState.items.slice().sort((a,b)=> (b.createdAt||'').localeCompare(a.createdAt||''));
   const rows = sorted.map(item=>`<tr class="rowitem" role="button" tabindex="0" data-action="insta-detail" data-id="${escapeAttr(item.id)}">
-    <td><b>@${escapeHtml(item.instaId)}</b></td><td>${escapeHtml(item.nickname)}</td><td>${formatDate(item.createdAt)}</td></tr>`).join('');
+    <td><b>@${escapeHtml(item.instaId)}</b></td><td>${escapeHtml(item.nickname)}</td><td>${formatDate(item.createdAt).slice(2)}</td></tr>`).join('');
   el.innerHTML = `<div class="table-wrap insta-table-wrap"><table class="list-table insta-list-table">
     <thead><tr><th>인스타</th><th>닉네임</th><th>업로드</th></tr></thead>
     <tbody>${rows}</tbody>
