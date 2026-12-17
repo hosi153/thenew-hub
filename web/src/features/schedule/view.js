@@ -45,7 +45,10 @@ function nowIsoLocal(){
 
 function hallColor(hall){ return HALL_COLORS[hall] || '#767B85'; }
 
+const HALL_TAG_CLASS = { '제니스홀':'hall-zenith', '더뉴홀':'hall-thenew', '르노브홀':'hall-renove' };
 function hallTag(hall){
+  const tagClass = HALL_TAG_CLASS[hall];
+  if(tagClass) return `<span class="hall-tag ${tagClass}"><i class="hall-tag-dot"></i>${escapeHtml(hall)}</span>`;
   const color = hallColor(hall);
   return `<span class="hall-tag" style="background:${color}22; color:${color};"><i class="hall-tag-dot" style="background:${color}"></i>${escapeHtml(hall)}</span>`;
 }
@@ -362,14 +365,14 @@ export function closeHallDetail(){ hideOverlay('hallDetailOverlay'); }
 
 export async function requestEditHall(){
   const item = scheduleState.items.find(candidate=>candidate.id===scheduleState.viewingId);
-  if(!item || !(await verify(item))) return;
+  if(!item || !(await verify(item, 'hallSchedule'))) return;
   closeHallDetail();
   openHallModal(scheduleState.viewingId);
 }
 
 export async function requestDeleteHall(){
   const item = scheduleState.items.find(candidate=>candidate.id===scheduleState.viewingId);
-  if(!item || !(await verify(item))) return;
+  if(!item || !(await verify(item, 'hallSchedule'))) return;
   if(!confirm('정말 이 일정을 삭제하시겠어요?')) return;
   const targetId = scheduleState.viewingId;
   let result;

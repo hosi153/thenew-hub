@@ -178,14 +178,14 @@ export async function copyMatchingCode(){
 
 export async function requestEditCode(){
   const item = matchingCodeState.items.find(candidate=>candidate.id===matchingCodeState.viewingId);
-  if(!item || !(await verify(item))) return;
+  if(!item || !(await verify(item, 'matchingCodes'))) return;
   closeCodeDetail();
   openCodeModal(matchingCodeState.viewingId);
 }
 
 export async function requestDeleteCode(){
   const item = matchingCodeState.items.find(candidate=>candidate.id===matchingCodeState.viewingId);
-  if(!item || !(await verify(item))) return;
+  if(!item || !(await verify(item, 'matchingCodes'))) return;
   if(!confirm('정말 이 짝꿍코드를 삭제하시겠어요?')) return;
   const targetId = matchingCodeState.viewingId;
   let result;

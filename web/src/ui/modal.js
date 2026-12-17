@@ -2,6 +2,8 @@
    Generic overlay/modal + password-prompt flow used by every feature (hall
    schedule, matching codes, checklist). */
 import { authenticateItem } from '../security/password.js';
+import { computeProofs, detectSecurityMode, proveOnServer, rememberCredential } from '../security/secure-rest.js';
+import { toast } from './toast.js';
 
 export function showOverlay(id){
   const overlay = document.getElementById(id);
@@ -79,15 +81,44 @@ document.getElementById('pwInput').addEventListener('keydown', e=>{
   if(e.key==='Enter'){ e.preventDefault(); submitPwPrompt(); }
 });
 
-/* Returns true if the entered password matches the item's stored hash, OR the admin master password */
-export async function verify(item){
+/* Returns true if the entered password matches the item's own password OR the
+   admin master password.
+   - Security v2 rules live: the server checks it (see security/secure-rest.js)
+     and the proof is kept for the edit/delete that follows. Pass the
+     collection so the right document is checked.
+   - Old rules still live: compared locally against the hash in the item, as before. */
+export async function verify(item, collection){
+  if(!item) return false;
+  let mode = collection ? await detectSecurityMode() : 'legacy';
+  if(mode === 'unknown') mode = item.pwHash ? 'legacy' : 'v2';
+  const check = mode === 'v2'
+    ? pw => checkOnServer(item, collection, pw)
+    : async pw => (await authenticateItem(item, pw)) ? 'ok' : 'wrong';
+
   const pw = await askPassword('비밀번호 확인');
   if(pw===null) return false;
-  if(await authenticateItem(item, pw)){ return true; }
+  let outcome = await check(pw);
+  if(outcome === 'ok') return true;
+  if(outcome === 'error') return false;
   showOverlay('pwOverlay');
   document.getElementById('pwError').style.display='block';
   const retry = await new Promise(resolve=>{ pwResolver = resolve; });
   hideOverlay('pwOverlay');
   if(retry===null) return false;
-  return await authenticateItem(item, retry);
+  outcome = await check(retry);
+  return outcome === 'ok';
+}
+
+async function checkOnServer(item, collection, pw){
+  toast('비밀번호 확인 중', 20000);
+  const proofs = await computeProofs(item, pw);
+  const result = await proveOnServer(collection, item.id, proofs);
+  if(result.ok){
+    toast('확인됐어요', 1200);
+    rememberCredential(collection, item.id, proofs);
+    return 'ok';
+  }
+  if(result.denied){ toast('비밀번호가 맞지 않아요', 1800); return 'wrong'; }
+  toast('비밀번호를 확인하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요', 5000);
+  return 'error';
 }

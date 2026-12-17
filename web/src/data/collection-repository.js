@@ -1,5 +1,21 @@
 import { db } from '../config/firebase.js';
 import { deleteWithFallback, readWithFallback, withTimeout, writeWithFallback } from './firestore-rest.js';
+import { detectSecurityMode, getCredential, secureDelete, secureSave } from '../security/secure-rest.js';
+
+/* Security v2: once the v2 rules are live, writes go through secure-rest
+   (hash kept in the vault, edits and deletes carry a password proof).
+   With the old rules still live, writes go out exactly as before. */
+async function useSecureWrites(collectionName, id){
+  const mode = await detectSecurityMode();
+  if(mode === 'v2') return true;
+  if(mode === 'unknown') return !!getCredential(collectionName, id);
+  return false;
+}
+function secureFailure(label, e){
+  console.error(label, e);
+  const denied = e && e.code === 'permission-denied';
+  return {ok:false, error: denied ? '비밀번호 확인이 만료됐어요. 다시 시도해 주세요' : ((e && e.message) || String(e)), code: e && e.code};
+}
 
 /* ============ SHARED COLLECTION REPOSITORY ============
    Stage 4 of docs/PERFORMANCE_REFACTORING_PLAN.md.
@@ -89,14 +105,28 @@ export function createCollectionRepository(collectionName){
 
     async save(id, data, onStatus){
       lastLoadAllResult = null;
-      const result = await writeWithFallback(collectionName, id, data, onStatus);
+      let result;
+      if(await useSecureWrites(collectionName, id)){
+        if(onStatus) onStatus('저장 중');
+        try{ await secureSave(collectionName, id, data); result = {ok:true}; }
+        catch(e){ result = secureFailure('secure write failed:', e); }
+      }else{
+        result = await writeWithFallback(collectionName, id, data, onStatus);
+      }
       if(result.ok){ mutationEpoch++; deletedIds.delete(id); lastLoadAllResult = null; }
       return result;
     },
 
     async delete(id, onStatus){
       lastLoadAllResult = null;
-      const result = await deleteWithFallback(collectionName, id, onStatus);
+      let result;
+      if(await useSecureWrites(collectionName, id)){
+        if(onStatus) onStatus('삭제 중');
+        try{ await secureDelete(collectionName, id); result = {ok:true}; }
+        catch(e){ result = secureFailure('secure delete failed:', e); }
+      }else{
+        result = await deleteWithFallback(collectionName, id, onStatus);
+      }
       if(result.ok){ mutationEpoch++; deletedIds.add(id); lastLoadAllResult = null; }
       return result;
     },

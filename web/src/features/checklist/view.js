@@ -1,6 +1,7 @@
 import { withTimeout } from '../../data/firestore-rest.js';
 import { createPasswordFields } from '../../security/password.js';
 import { hideOverlay, showOverlay, verify } from '../../ui/modal.js';
+import { fetchPrivateItems } from '../../security/secure-rest.js';
 import { toast } from '../../ui/toast.js';
 import { createChecklistId, deleteChecklist, loadAllChecklists, saveChecklist } from './api.js';
 import { checklistState, replaceChecklistItems } from './state.js';
@@ -61,6 +62,20 @@ const CHECKLIST_TEMPLATE = [
   ]},
 ];
 function ckFlatItems(){ return CHECKLIST_TEMPLATE.flatMap(s=>s.items); }
+
+/* Security v2: a private checklist's answers aren't in the public list any
+   more. Right after verify() proved the password, read them once. */
+async function ensurePrivateItems(item){
+  if(!item || item.isPublic || item.items) return true;
+  try{
+    item.items = (await fetchPrivateItems(item.id)) || {};
+    return true;
+  }catch(e){
+    console.error('private checklist read failed:', e);
+    toast('비공개 내용을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요', 5000);
+    return false;
+  }
+}
 
 export async function initializeChecklists(){
   try{
@@ -152,8 +167,9 @@ export async function loadMyChecklist(){
   if(!oid){ toast('아이디를 입력해주세요'); return; }
   const existing = checklistState.items.find(c=>c.ownerId===oid);
   if(!existing){ toast('아직 없는 아이디예요. 새로 작성해주세요'); checklistState.editingId=null; showCkPwField(true); return; }
-  const ok = await verify(existing);
+  const ok = await verify(existing, 'prepChecklist');
   if(!ok) return;
+  if(!(await ensurePrivateItems(existing))) return;
   checklistState.editingId = existing.id;
   document.getElementById('checklistFormTitle').textContent = '체크리스트 수정';
   ckFlatItems().forEach(it=>{
@@ -249,8 +265,9 @@ export async function openChecklistDetail(id){
   const item = checklistState.items.find(x=>x.id===id);
   if(!item) return;
   if(!item.isPublic){
-    const ok = await verify(item);
+    const ok = await verify(item, 'prepChecklist');
     if(!ok) return;
+    if(!(await ensurePrivateItems(item))) return;
   }
   renderChecklistDetail(item);
 }
@@ -319,7 +336,7 @@ export async function copyChecklistLink(){
 
 export async function requestEditChecklist(){
   const item = checklistState.items.find(x=>x.id===checklistState.viewingId);
-  const ok = await verify(item);
+  const ok = await verify(item, 'prepChecklist');
   if(!ok) return;
   closeChecklistDetail();
   checklistState.editingId = item.id;
@@ -338,7 +355,7 @@ export async function requestEditChecklist(){
 
 export async function requestDeleteChecklist(){
   const item = checklistState.items.find(x=>x.id===checklistState.viewingId);
-  const ok = await verify(item);
+  const ok = await verify(item, 'prepChecklist');
   if(!ok) return;
   if(!confirm('정말 삭제하시겠어요?')) return;
   const targetId = checklistState.viewingId;

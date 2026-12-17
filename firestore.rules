@@ -1,12 +1,27 @@
 rules_version = '2';
-// 더뉴컨벤션 정보허브 — Firestore 보안 규칙 (Firebase 콘솔 > Firestore > 규칙에 붙여넣어 게시)
+// 더뉴컨벤션 정보허브 — Firestore 보안 규칙 v2 (2026-12-17)
+// Firebase 콘솔 > Firestore Database > 규칙 탭에 붙여넣고 게시합니다.
 //
-// 한계(중요): 이 사이트는 로그인 없는 공개 서비스라, 예신예랑이 직접 글을 쓰고 지울 수 있어야 합니다.
-// 그래서 "누가 썼는지"까지는 규칙으로 막지 못하고, 아래처럼
-//  1) 정해진 컬렉션만 허용  2) 문서 크기·필드 타입 제한  3) 일괄 악용(거대 문서, 엉뚱한 컬렉션) 차단
-// 까지만 합니다. 완전한 차단(관리자만 삭제 등)은 Firebase Auth + Cloud Functions가 필요합니다.
+// 저장소에 올라간 이 파일은 관리자 비밀번호 해시 자리를 비워 둔 버전입니다.
+// 콘솔에 붙여넣을 때는 ADMIN_HASH_PLACEHOLDER 를 실제 관리자 해시로 바꾼 버전을 씁니다
+// (실제 값은 저장소에 올리지 않습니다).
+//
+// v2에서 달라진 점
+//  1) 비밀번호 해시(pwHash)는 공개 문서에 두지 않고 pwVault 에만 둡니다. pwVault 는 아무도 읽을 수 없습니다.
+//  2) 수정·삭제는 같은 일괄쓰기(batch) 안에서 pwProofs 에 "비밀번호 증명"을 함께 써야만 통과합니다.
+//     증명은 그 문서의 해시 또는 관리자 해시와 같아야 하고, 시각(at)이 요청 시각과 같아야 합니다.
+//  3) 비공개 체크리스트의 내용(items)은 privateItems 에 두고, 방금 비밀번호를 증명한 경우에만 읽힙니다.
+//  4) 기존 문서의 해시를 금고로 옮기는 이전(migration) 작업만 예외로 허용합니다.
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function secured() { return ['hallSchedule', 'matchingCodes', 'prepChecklist', 'instaShares']; }
+    function adminHash() { return 'ADMIN_HASH_PLACEHOLDER'; }
+
+    function docPath(c, id) { return /databases/$(database)/documents/$(c)/$(id); }
+    function vaultPath(c, id) { return /databases/$(database)/documents/pwVault/$(c)/h/$(id); }
+    function proofPath(c, id) { return /databases/$(database)/documents/pwProofs/$(c)/p/$(id); }
+    function privPath(id) { return /databases/$(database)/documents/privateItems/$(id); }
 
     function smallDoc() {
       return request.resource.data.keys().size() <= 40;
@@ -14,32 +29,116 @@ service cloud.firestore {
     function strOrAbsent(k, max) {
       return !(k in request.resource.data) || (request.resource.data[k] is string && request.resource.data[k].size() <= max);
     }
+    function noHash() {
+      return !('pwHash' in request.resource.data);
+    }
+    function pwMetaUnchanged() {
+      return request.resource.data.get('pwSalt', null) == resource.data.get('pwSalt', null)
+        && request.resource.data.get('pwIterations', null) == resource.data.get('pwIterations', null)
+        && request.resource.data.get('pwVersion', null) == resource.data.get('pwVersion', null);
+    }
+    // 같은 일괄쓰기에서 비밀번호 증명이 방금 써졌는지 (증명 자체의 검사는 pwProofs 규칙이 함)
+    function provenNow(c, id) {
+      return existsAfter(proofPath(c, id)) && getAfter(proofPath(c, id)).data.at == request.time;
+    }
+    // 비공개 체크리스트 내용을 공개 문서에 두지 않기
+    function noPrivateItems() {
+      return request.resource.data.get('isPublic', false) == true || !('items' in request.resource.data);
+    }
+    // 이전 작업: 해시(와 비공개 체크리스트 내용)만 빼는 수정이고, 같은 일괄쓰기에서 금고로 그대로 옮겨진 경우
+    function migratingOut(c, id) {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return changed.hasOnly(['pwHash', 'items'])
+        && noHash()
+        && (!('pwHash' in resource.data)
+            || (existsAfter(vaultPath(c, id)) && getAfter(vaultPath(c, id)).data.pwHash == resource.data.pwHash))
+        && (!changed.hasAny(['items'])
+            || (c == 'prepChecklist'
+                && resource.data.get('isPublic', false) != true
+                && !('items' in request.resource.data)
+                && existsAfter(privPath(id))
+                && getAfter(privPath(id)).data.items == resource.data.items));
+    }
+    function publicWriteOk(c, id) {
+      return smallDoc() && noHash() && noPrivateItems()
+        && strOrAbsent('code', 80) && strOrAbsent('hall', 40) && strOrAbsent('memo', 2000);
+    }
 
-    match /hallSchedule/{id} {
-      allow read: if true;
-      allow create, update: if smallDoc() && strOrAbsent('code', 80) && strOrAbsent('hall', 40) && strOrAbsent('memo', 2000);
+    match /{c}/{id} {
+      allow read: if c in secured();
+      allow create: if c in secured() && publicWriteOk(c, id);
+      allow update: if c in secured()
+        && ((publicWriteOk(c, id) && pwMetaUnchanged() && provenNow(c, id))
+            || (smallDoc() && migratingOut(c, id)));
+      allow delete: if c in secured() && provenNow(c, id);
+    }
+
+    // 비밀번호 해시 금고: 아무도 읽을 수 없음
+    match /pwVault/{c}/h/{id} {
+      allow read: if false;
+      allow create: if c in secured()
+        && request.resource.data.keys().hasOnly(['pwHash'])
+        && request.resource.data.pwHash is string
+        && request.resource.data.pwHash.size() == 64
+        && (
+          // 새 글: 공개 문서와 같은 일괄쓰기로 함께 생성
+          (!exists(docPath(c, id)) && existsAfter(docPath(c, id)))
+          // 이전 작업: 공개 문서에 있던 해시를 그대로 옮기고 공개 문서에서는 지움
+          || (exists(docPath(c, id))
+              && get(docPath(c, id)).data.get('pwHash', '') == request.resource.data.pwHash
+              && !('pwHash' in getAfter(docPath(c, id)).data))
+        );
+      allow update: if false;
+      allow delete: if c in secured() && !existsAfter(docPath(c, id));
+    }
+
+    // 비밀번호 증명: 해시가 맞을 때만 쓸 수 있고, 아무도 읽을 수 없음
+    match /pwProofs/{c}/p/{id} {
+      allow read: if false;
+      allow create, update: if c in secured()
+        && request.resource.data.keys().hasOnly(['proof', 'adminProof', 'at'])
+        && request.resource.data.at == request.time
+        && ((request.resource.data.get('adminProof', '') == adminHash())
+            || (exists(vaultPath(c, id))
+                && request.resource.data.get('proof', '') == get(vaultPath(c, id)).data.pwHash));
       allow delete: if true;
     }
-    match /matchingCodes/{id} {
-      allow read: if true;
-      allow create, update: if smallDoc() && strOrAbsent('code', 80) && strOrAbsent('memo', 2000);
-      allow delete: if true;
+
+    // 비공개 체크리스트 내용
+    match /privateItems/{id} {
+      allow list: if false;
+      allow get: if exists(proofPath('prepChecklist', id))
+        && get(proofPath('prepChecklist', id)).data.at > request.time - duration.value(120, 's');
+      allow create: if request.resource.data.keys().hasOnly(['items'])
+        && request.resource.data.items is map
+        && request.resource.data.items.size() <= 80
+        && (
+          (!exists(docPath('prepChecklist', id)) && existsAfter(docPath('prepChecklist', id)))
+          || provenNow('prepChecklist', id)
+          || (exists(docPath('prepChecklist', id))
+              && get(docPath('prepChecklist', id)).data.get('items', null) == request.resource.data.items
+              && !('items' in getAfter(docPath('prepChecklist', id)).data))
+        );
+      allow update: if request.resource.data.keys().hasOnly(['items'])
+        && request.resource.data.items is map
+        && request.resource.data.items.size() <= 80
+        && provenNow('prepChecklist', id);
+      allow delete: if provenNow('prepChecklist', id) || !existsAfter(docPath('prepChecklist', id));
     }
-    match /prepChecklist/{id} {
-      allow read: if true;
-      allow create, update: if smallDoc();
-      allow delete: if true;
+
+    // 새 규칙이 게시됐는지 사이트가 확인하는 용도 (문서는 없어도 됨)
+    match /securityMode/{id} {
+      allow get: if true;
+      allow list, write: if false;
     }
-    match /instaShares/{id} {
-      allow read: if true;
-      allow create, update: if smallDoc();
-      allow delete: if true;
-    }
-    // meta: 더 이상 클라이언트가 쓰지 않음 (패치 시스템 제거)
+
+    // meta: 더 이상 클라이언트가 쓰지 않음
     match /meta/{id} {
       allow read: if true;
       allow write: if false;
     }
+
+    // 그 밖의 모든 곳은 닫아 둠
     match /{document=**} {
       allow read, write: if false;
     }

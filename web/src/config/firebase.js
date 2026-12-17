@@ -3,6 +3,7 @@
    an unreachable gstatic.com cannot leave the page without a database. */
 import firebase from 'firebase/compat/app';
 import 'firebase/compat/firestore';
+import { configureSecureRest } from '../security/secure-rest.js';
 export { firebase };
 export const firebaseConfig = {
   apiKey: "AIzaSyDCK3pV2ktSrfJp78JbFedOligFtFacprY",
@@ -14,6 +15,7 @@ export const firebaseConfig = {
 };
 
 firebase.initializeApp(firebaseConfig);
+configureSecureRest({ projectId: firebaseConfig.projectId, apiKey: firebaseConfig.apiKey });
 export const db = firebase.firestore();
 
 // Some ad blockers, VPNs, and Private Relay silently drop Firestore's default

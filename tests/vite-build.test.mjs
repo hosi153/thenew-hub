@@ -636,7 +636,7 @@ test('bugfix: 저장·삭제는 REST 단일 경로로 확정하고, 읽기 경�
   const repo = readFileSync(join(root, 'web', 'src', 'data', 'collection-repository.js'), 'utf8');
   const main = readFileSync(join(root, 'web', 'src', 'main.js'), 'utf8');
   // no SDK write (its hidden retry queue could land after a newer REST write)
-  const writes = rest.slice(rest.indexOf('export async function writeWithFallback'), rest.indexOf('function fromFirestoreValue'));
+  const writes = rest.slice(rest.indexOf('export async function writeWithFallback'), rest.indexOf('export async function firestoreRestList'));
   assert.doesNotMatch(writes, /db\.collection/);
   assert.match(writes, /firestoreRestExists/);
   assert.match(writes, /delete-not-applied/);

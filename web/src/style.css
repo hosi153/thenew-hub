@@ -9,9 +9,14 @@
     --surface-input: rgba(255,255,255,0.65);
     --border: rgba(21,23,27,0.10);
     --border-strong: rgba(255,255,255,0.7);
-    --accent:#3355FF; --accent-rgb:51,85,255; --accent-deep:#1F3ACC;
-    --accent-tint: rgba(51,85,255,0.10);
-    --accent-tint-strong: rgba(51,85,255,0.16);
+    /* 강조색: 세이지 그린 (2026-12-17 확정). 제니스홀 파랑과 겹치지 않게 바꿈 */
+    --accent:#3F7357; --accent-rgb:63,115,87; --accent-deep:#2E5A43;
+    --accent-tint: rgba(63,115,87,0.11);
+    --accent-tint-strong: rgba(63,115,87,0.18);
+    --on-accent:#FFFFFF;
+    --hall-zenith:#3355FF; --hall-zenith-bg:rgba(51,85,255,0.13);
+    --hall-thenew:#B87416; --hall-thenew-bg:rgba(217,143,43,0.15);
+    --hall-renove:#C2447A; --hall-renove-bg:rgba(194,68,122,0.13);
     --neutral-tint: rgba(21,23,27,0.05);
     --neutral-tint-ink: #565C67;
     --success:#1E8E5A; --error:#D93B3B; --error-rgb:217,59,59;
@@ -29,9 +34,14 @@
     --surface-input: rgba(255,255,255,0.07);
     --border: rgba(255,255,255,0.10);
     --border-strong: rgba(255,255,255,0.14);
-    --accent:#7B98FF; --accent-rgb:123,152,255; --accent-deep:#9FB4FF;
-    --accent-tint: rgba(123,152,255,0.16);
-    --accent-tint-strong: rgba(123,152,255,0.24);
+    --accent:#8FC4A6; --accent-rgb:143,196,166; --accent-deep:#A9D3BB;
+    --accent-tint: rgba(143,196,166,0.16);
+    --accent-tint-strong: rgba(143,196,166,0.26);
+    /* 어두운 화면에서는 밝은 초록 버튼 위에 어두운 글자 */
+    --on-accent:#0F1A14;
+    --hall-zenith:#8DA4FF; --hall-zenith-bg:rgba(123,152,255,0.18);
+    --hall-thenew:#E8AE5C; --hall-thenew-bg:rgba(217,143,43,0.20);
+    --hall-renove:#E58AAE; --hall-renove-bg:rgba(224,118,159,0.20);
     --neutral-tint: rgba(255,255,255,0.06);
     --neutral-tint-ink: #A6ABB4;
     --success:#3FBE83; --error:#F0605F; --error-rgb:240,96,95;
@@ -166,7 +176,7 @@
   .btn:active{ transform:scale(0.96); }
   .btn-primary{
     background:linear-gradient(180deg, var(--accent), var(--accent-deep));
-    color:#fff; box-shadow:0 6px 16px -6px rgba(var(--accent-rgb),0.55);
+    color:var(--on-accent); box-shadow:0 6px 16px -6px rgba(var(--accent-rgb),0.55);
   }
   .btn-primary:hover{ filter:brightness(1.06); }
   .btn-ghost{
@@ -185,7 +195,7 @@
     position:fixed; right:18px; bottom:calc(150px + env(safe-area-inset-bottom)); z-index:35;
     width:54px; height:54px; border-radius:50%;
     background:linear-gradient(160deg, var(--accent), var(--accent-deep));
-    color:#fff; font-size:26px; font-weight:400; border:1px solid rgba(255,255,255,0.25);
+    color:var(--on-accent); font-size:26px; font-weight:400; border:1px solid rgba(255,255,255,0.25);
     box-shadow:0 14px 28px -10px rgba(var(--accent-rgb),0.6);
     display:flex; align-items:center; justify-content:center; cursor:pointer;
     transition:bottom .35s cubic-bezier(.4,0,.2,1), transform .15s ease;
@@ -234,7 +244,7 @@
   }
   .chip.active{
     background:linear-gradient(180deg, var(--accent), var(--accent-deep));
-    border-color:transparent; color:#fff; box-shadow:0 4px 12px -4px rgba(var(--accent-rgb),0.5);
+    border-color:transparent; color:var(--on-accent); box-shadow:0 4px 12px -4px rgba(var(--accent-rgb),0.5);
   }
 
   .search{
@@ -567,3 +577,9 @@ details.fold[open] summary{ margin-bottom:8px; }
 .copy-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
 .copy-row p{ margin:0; word-break:break-all; user-select:all; -webkit-user-select:all; }
 .copy-row .btn{ flex:none; }
+
+/* 홀 태그: 밝은/어두운 화면 각각 읽기 쉬운 색 (어두운 화면 대비 개선) */
+.hall-tag.hall-zenith{ background:var(--hall-zenith-bg); color:var(--hall-zenith); }
+.hall-tag.hall-thenew{ background:var(--hall-thenew-bg); color:var(--hall-thenew); }
+.hall-tag.hall-renove{ background:var(--hall-renove-bg); color:var(--hall-renove); }
+.hall-tag.hall-zenith .hall-tag-dot, .hall-tag.hall-thenew .hall-tag-dot, .hall-tag.hall-renove .hall-tag-dot{ background:currentColor; }

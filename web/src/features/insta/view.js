@@ -212,7 +212,7 @@ export function closeInstaDetail(){ hideOverlay('instaDetailOverlay'); }
 
 export async function requestEditInsta(){
   const item = instaState.items.find(x=>x.id===instaState.viewingId);
-  const ok = await verify(item);
+  const ok = await verify(item, 'instaShares');
   if(!ok) return;
   closeInstaDetail();
   instaState.editingId = item.id;
@@ -225,7 +225,7 @@ export async function requestEditInsta(){
 
 export async function requestDeleteInsta(){
   const item = instaState.items.find(x=>x.id===instaState.viewingId);
-  const ok = await verify(item);
+  const ok = await verify(item, 'instaShares');
   if(!ok) return;
   if(!confirm('정말 삭제하시겠어요?')) return;
   const targetId = instaState.viewingId;
