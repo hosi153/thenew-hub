@@ -11,7 +11,6 @@ import {
   loadMatchingCodePage,
   matchingCodeCollectionIsEmpty,
   saveMatchingCode,
-  seedMatchingCodes,
 } from './api.js';
 import {
   appendUniqueMatchingCodes,
@@ -33,29 +32,46 @@ function escapeAttr(value){
   })[character]);
 }
 
+/* 일정과 같은 방식: seed는 화면에만 보여주고 서버에는 쓰지 않는다. */
+function showCodeSeed(seedItems){
+  replaceMatchingCodes(seedItems);
+  matchingCodeState.usingSeed = true;
+  matchingCodeState.fullyLoaded = true;
+  matchingCodeState.page.hasMore = false;
+  matchingCodeState.page.error = null;
+}
+
 export async function initializeMatchingCodes(seedItems){
-  let usingSeedFallback = false;
   try{
     if(await matchingCodeCollectionIsEmpty()){
-      try{ await seedMatchingCodes(seedItems); }
-      catch(error){ usingSeedFallback = true; console.error('code seed write failed:', error); }
-      replaceMatchingCodes(seedItems);
-      matchingCodeState.fullyLoaded = true;
-      matchingCodeState.page.hasMore = false;
-      matchingCodeState.page.error = null;
-    }else{
-      const pageOk = await loadMoreCodes();
-      if(!pageOk) throw new Error('code-first-page-failed');
+      showCodeSeed(seedItems);
+      return {usingSeedFallback:true};
     }
+    const pageOk = await loadMoreCodes();
+    if(!pageOk) throw new Error('code-first-page-failed');
   }catch(error){
     console.error('code init failed, using seed data as fallback:', error);
-    usingSeedFallback = true;
-    replaceMatchingCodes(seedItems);
-    matchingCodeState.fullyLoaded = true;
-    matchingCodeState.page.hasMore = false;
-    matchingCodeState.page.error = null;
+    showCodeSeed(seedItems);
+    return {usingSeedFallback:true};
   }
-  return {usingSeedFallback};
+  return {usingSeedFallback:false};
+}
+
+/* seed를 보여주는 중이면 실제 첫 페이지를 다시 불러와 통째로 바꾼다. */
+export async function retryMatchingCodeLiveLoad(){
+  if(!matchingCodeState.usingSeed) return true;
+  try{
+    const first = await loadMatchingCodePage({ after:null, limit:PAGE_SIZE });
+    if(!first.items.length) return false;
+    replaceMatchingCodes(first.items);
+    Object.assign(matchingCodeState.page, { lastDoc:first.lastDoc, hasMore:first.hasMore, loading:false, error:null });
+    matchingCodeState.usingSeed = false;
+    matchingCodeState.fullyLoaded = false;
+    return true;
+  }catch(error){
+    console.error('code live retry failed:', error);
+    return false;
+  }
 }
 
 export function renderCodeChips(){

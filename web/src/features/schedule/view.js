@@ -12,7 +12,6 @@ import {
   loadUndatedSchedules,
   saveSchedule,
   scheduleCollectionIsEmpty,
-  seedSchedules,
 } from './api.js';
 import {
   appendUniqueScheduleItems,
@@ -53,29 +52,54 @@ function hallTag(hall){
   return `<span class="hall-tag" style="background:${color}22; color:${color};"><i class="hall-tag-dot" style="background:${color}"></i>${escapeHtml(hall)}</span>`;
 }
 
+/* 첫 로딩이 실패하거나 컬렉션이 비어 보이면 기본(seed) 데이터를 화면에만 보여준다.
+   seed를 서버에 쓰지 않는다: 일시적인 오류로 "비어 있음"이 잘못 판정되면 실제 데이터 위에
+   seed가 섞여 같은 일정이 두 번 보이는 문제가 생겼다. 대신 retryScheduleLiveLoad로 다시 붙는다. */
+function showScheduleSeed(seedItems){
+  replaceScheduleItems(seedItems);
+  scheduleState.usingSeed = true;
+  scheduleState.fullyLoaded = true;
+  scheduleState.page.hasMore = false;
+  scheduleState.page.error = null;
+}
+
 export async function initializeSchedules(seedItems){
-  let usingSeedFallback = false;
   try{
     if(await scheduleCollectionIsEmpty()){
-      try{ await seedSchedules(seedItems); }
-      catch(error){ usingSeedFallback = true; console.error('hall seed write failed:', error); }
-      replaceScheduleItems(seedItems);
-      scheduleState.fullyLoaded = true;
-      scheduleState.page.hasMore = false;
-      scheduleState.page.error = null;
-    }else{
-      const [pageOk] = await Promise.all([loadMoreHalls(), loadUndatedHalls()]);
-      if(!pageOk) throw new Error('hall-first-page-failed');
+      showScheduleSeed(seedItems);
+      return { usingSeedFallback:true };
     }
+    const [pageOk] = await Promise.all([loadMoreHalls(), loadUndatedHalls()]);
+    if(!pageOk) throw new Error('hall-first-page-failed');
   }catch(error){
     console.error('hall init failed, using seed data as fallback:', error);
-    usingSeedFallback = true;
-    replaceScheduleItems(seedItems);
-    scheduleState.fullyLoaded = true;
-    scheduleState.page.hasMore = false;
-    scheduleState.page.error = null;
+    showScheduleSeed(seedItems);
+    return { usingSeedFallback:true };
   }
-  return { usingSeedFallback };
+  return { usingSeedFallback:false };
+}
+
+/* seed를 보여주는 중이면 실제 데이터를 다시 불러와 통째로 바꾼다(덧붙이지 않음). */
+export async function retryScheduleLiveLoad(){
+  if(!scheduleState.usingSeed) return true;
+  try{
+    const [first, undated] = await Promise.all([
+      loadSchedulePage({ after:null, limit:PAGE_SIZE, from:nowIsoLocal() }),
+      loadUndatedSchedules(),
+    ]);
+    if(!first.items.length && !undated.length) return false;
+    replaceScheduleItems([]);
+    appendUniqueScheduleItems(first.items);
+    appendUniqueScheduleItems(undated);
+    Object.assign(scheduleState.page, { lastDoc:first.lastDoc, hasMore:first.hasMore, loading:false, error:null });
+    scheduleState.usingSeed = false;
+    scheduleState.fullyLoaded = false;
+    resetScheduleCalendarCache();
+    return true;
+  }catch(error){
+    console.error('hall live retry failed:', error);
+    return false;
+  }
 }
 
 export function renderHallChips(){
@@ -345,7 +369,7 @@ export function openHallDetail(id){
     // 달력은 달 단위로 따로 불러오므로, 지난 날짜 일정은 목록(오늘 이후만)에 없을 수 있다.
     // 달력 캐시에서 찾아 목록에 합쳐 두면 상세·수정·삭제가 모두 같은 데이터로 동작한다.
     item = Object.values(scheduleState.calendarMonthCache).flat().find(candidate=>candidate && candidate.id===id);
-    if(item) appendUniqueScheduleItems([item]);
+    if(item && !scheduleState.usingSeed) appendUniqueScheduleItems([item]);
   }
   if(!item) return;
   document.getElementById('hd_code').textContent = item.code;

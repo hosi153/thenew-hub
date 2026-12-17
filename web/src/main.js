@@ -28,6 +28,7 @@ import {
   copyMatchingCode,
   handleCodeSearchInput,
   initializeMatchingCodes,
+  retryMatchingCodeLiveLoad,
   loadMoreCodes,
   openCodeDetail,
   openCodeModal,
@@ -46,6 +47,7 @@ import {
   closeHallModal,
   handleHallSearchInput,
   initializeSchedules,
+  retryScheduleLiveLoad,
   loadMoreHalls,
   openHallDetail,
   openHallModal,
@@ -297,7 +299,10 @@ async function init(){
     renderChecklistList();
     renderInstaList();
     if(document.getElementById('page-halls').classList.contains('active') && scheduleState.view==='calendar') renderCalendar();
-    if(isUsingSeedFallback) toast('실시간 데이터 연결에 실패해 기본 데이터를 표시하고 있어요.', 6000);
+    if(isUsingSeedFallback){
+      toast('실시간 데이터 연결이 늦어 기본 데이터를 먼저 보여드려요. 다시 연결하는 중이에요.', 6000);
+      scheduleLiveRetry();
+    }
     if(pendingChecklistDeepLinkId){
       const targetId = pendingChecklistDeepLinkId;
       pendingChecklistDeepLinkId = null;
@@ -315,6 +320,27 @@ async function init(){
 
 
 import { toast } from './ui/toast.js';
+
+/* 첫 로딩이 늦거나 실패해 기본 데이터를 보여주는 중이면, 5초·15초·30초·60초 뒤에
+   실제 데이터를 다시 불러오고 성공하면 화면을 실제 데이터로 바꾼다. */
+const LIVE_RETRY_DELAYS = [5000, 15000, 30000, 60000];
+function scheduleLiveRetry(attempt=0){
+  if(attempt>=LIVE_RETRY_DELAYS.length) return;
+  setTimeout(async()=>{
+    const [hallsOk, codesOk] = await Promise.all([retryScheduleLiveLoad(), retryMatchingCodeLiveLoad()]);
+    try{
+      renderHalls();
+      renderCodes();
+      if(document.getElementById('page-halls').classList.contains('active') && scheduleState.view==='calendar') renderCalendar();
+    }catch(error){ console.error('render after live retry failed:', error); }
+    if(hallsOk && codesOk){
+      isUsingSeedFallback = false;
+      toast('실시간 데이터에 연결됐어요.', 2500);
+    }else{
+      scheduleLiveRetry(attempt+1);
+    }
+  }, LIVE_RETRY_DELAYS[attempt]);
+}
 
 /* ============ NAV ============ */
 /* 같은 위치면 기록을 쌓지 않고, 다르면 pushState로 뒤로가기가 가능하게 한다 */

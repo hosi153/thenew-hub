@@ -9,6 +9,7 @@ export const scheduleState = {
   viewingId: null,
   page: { lastDoc:null, hasMore:true, loading:false, error:null },
   fullyLoaded: false,
+  usingSeed: false,
   fullLoading: false,
   calendarMonthCache: {},
   calendarByDate: {},
