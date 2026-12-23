@@ -970,3 +970,22 @@ test('2026-12-17 2차: 하단 탭을 다시 누르면 상세가 아니라 목록
   assert.match(go, /more-menu'\)\.style\.display='block'/);
   assert.match(go, /partners-menu'\)\.style\.display='block'/);
 });
+
+test('졸업 후기: 작성자 없이 홀·예식일·원문만 담고 #more/7 로 열린다', () => {
+  const data = readFileSync(join(root, 'web', 'src', 'features', 'reviews', 'data.js'), 'utf8');
+  const html = readFileSync(join(root, 'web', 'index.html'), 'utf8');
+  const main = readFileSync(join(root, 'web', 'src', 'main.js'), 'utf8');
+  const list = JSON.parse(data.slice(data.indexOf('['), data.lastIndexOf(']') + 1));
+  assert.ok(list.length >= 30);
+  const ids = new Set();
+  for (const r of list) {
+    assert.deepEqual(Object.keys(r).sort(), ['date', 'hall', 'id', 'text']);
+    assert.match(r.hall, /^(제니스홀|더뉴홀|르노브홀)$/);
+    assert.match(r.date, /^2026-\d\d(-\d\d)?$/);
+    assert.ok(r.text.length > 50);
+    assert.ok(!ids.has(r.id)); ids.add(r.id);
+  }
+  assert.match(html, /id="sub-reviews" data-seq="7"/);
+  assert.match(html, /data-subpage="reviews" data-seq="7"/);
+  assert.match(main, /subName==='reviews' && subId/);
+});

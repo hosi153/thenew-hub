@@ -393,7 +393,8 @@ document.getElementById('fab').style.display='none';
    #trials (= #체험단, ?tab=체험단, ?tab=trials) — 체험단 모음
    #partners/<seq>               — jumps straight to that partner's detail (예: #partners/20)
    #more/hallinfo  #more/terms  #more/bouquet  #more/parking
-   #more/<seq>  (1 주차, 2 홀 기본정보, 3 용어, 4 부케, 5 체크리스트, 6 인스타)
+   #more/<seq>  (1 주차, 2 홀 기본정보, 3 용어, 4 부케, 5 체크리스트, 6 인스타, 7 졸업 후기)
+   #more/7/<후기번호> — 졸업 후기 한 건
    #more/5/<entryId>    — also opens that one entry's detail view
                                    (once its data has loaded; prompts for a
                                    password first if the entry is private) */
@@ -451,6 +452,7 @@ function routeFromHash(){
     if(subName){
       setTimeout(()=>openSub(subName), 0);
       if(subName==='checklist' && subId) pendingChecklistDeepLinkId = decodeURIComponent(subId);
+      if(subName==='reviews' && subId) setTimeout(()=>showReviewDetail(decodeURIComponent(subId)), 0);
     }else closeSub();
   }
 }
@@ -516,6 +518,7 @@ function openSub(name){
   document.querySelectorAll('.subpage').forEach(s=>s.classList.remove('active'));
   document.getElementById('sub-'+name).classList.add('active');
   pushHash('more/'+(seqOf('#sub-'+name)||name));
+  if(name==='reviews'){ hideReviewDetail(); renderReviewList(); }
   window.scrollTo(0,0);
 }
 function closeSub(){
@@ -546,6 +549,8 @@ import {
   requestDeleteChecklist,
   requestEditChecklist,
 } from './features/checklist/view.js';
+
+import { renderReviewList, showReviewDetail, hideReviewDetail } from './features/reviews/view.js';
 
 import {
   closeInstaDetail,
@@ -589,6 +594,9 @@ function runDataAction(target){
   else if(action==='calendar-date') calSelectDate(target.dataset.date);
   else if(action==='partner') openPartner(target.dataset.partner);
   else if(action==='subpage') openSub(target.dataset.subpage);
+  else if(action==='review-filter') renderReviewList(target.dataset.hall);
+  else if(action==='review-detail'){ if(showReviewDetail(target.dataset.id)){ pushHash('more/7/'+target.dataset.id); window.scrollTo(0,0); } }
+  else if(action==='review-back'){ hideReviewDetail(); pushHash('more/7'); window.scrollTo(0,0); }
   else if(action==='bouquet-zoom') openBouquetLightbox(target.src, target.alt);
 }
 
