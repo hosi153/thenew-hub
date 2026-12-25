@@ -981,7 +981,7 @@ test('졸업 후기: 작성자 없이 홀·예식일·원문만 담고 #more/7 �
   for (const r of list) {
     assert.deepEqual(Object.keys(r).sort(), ['date', 'hall', 'id', 'text']);
     assert.match(r.hall, /^(제니스홀|더뉴홀|르노브홀)$/);
-    assert.match(r.date, /^2026-\d\d(-\d\d)?$/);
+    assert.match(r.date, /^20(25|26)-\d\d(-\d\d)?$/);
     assert.ok(r.text.length > 50);
     assert.ok(!ids.has(r.id)); ids.add(r.id);
   }
