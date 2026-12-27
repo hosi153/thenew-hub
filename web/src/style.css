@@ -617,6 +617,8 @@ table.trial-list-table .trial-nodue{ font-weight:500; color:var(--ink-faint); fo
 
 /* 마레스냅 예약 일정 달력 */
   .maree-grid{ gap:4px; padding:8px; }
+  .maree-partner-cal .cal-grid{ padding:6px; gap:3px; }
+  .maree-partner-cal .maree-cal{ margin-top:10px; }
   .maree-grid .cal-dow.sun{ color:#C2447A; }
   .maree-grid .cal-dow.sat{ color:#3355FF; }
   .maree-cell{

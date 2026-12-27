@@ -473,6 +473,7 @@ function openPartner(name){
   document.getElementById('partners-menu').style.display='none';
   document.querySelectorAll('#page-partners .subpage').forEach(s=>s.classList.remove('active'));
   target.classList.add('active');
+  if(name==='daege') renderMareeCalendar(target);
   ensurePartnerLinkButton(target, name);
   pushHash('partners/'+(seqOf('#partner-'+name)||name));
   window.scrollTo(0,0);
@@ -519,7 +520,7 @@ function openSub(name){
   document.getElementById('sub-'+name).classList.add('active');
   pushHash('more/'+(seqOf('#sub-'+name)||name));
   if(name==='reviews'){ hideReviewDetail(); renderReviewList(); }
-  if(name==='maree') renderMareeCalendar();
+  if(name==='maree') renderMareeCalendar(document.getElementById('sub-maree'));
   window.scrollTo(0,0);
 }
 function closeSub(){
@@ -598,7 +599,7 @@ function runDataAction(target){
   else if(action==='subpage') openSub(target.dataset.subpage);
   else if(action==='review-filter') renderReviewList(target.dataset.hall);
   else if(action==='review-detail'){ if(showReviewDetail(target.dataset.id)){ pushHash('more/7/'+target.dataset.id); window.scrollTo(0,0); } }
-  else if(action==='maree-month') mareeShiftMonth(Number(target.dataset.diff));
+  else if(action==='maree-month') mareeShiftMonth(target, Number(target.dataset.diff));
   else if(action==='review-back'){ hideReviewDetail(); pushHash('more/7'); window.scrollTo(0,0); }
   else if(action==='bouquet-zoom') openBouquetLightbox(target.src, target.alt);
 }

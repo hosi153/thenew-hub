@@ -325,7 +325,6 @@
           <a class="btn btn-outline btn-sm" href="https://docs.google.com/forms/d/e/1FAIpQLSdO2XgRzUR_tfC9xnXW5QMlg6MwzJ27MfM_ee248GWHbWQ-gw/viewform" target="_blank">신청서</a>
           <a class="btn btn-outline btn-sm" href="https://pf.kakao.com/_JfxoxmX/chat" target="_blank">상담</a>
           <a class="btn btn-ghost btn-sm" href="https://www.instagram.com/maree.snap" target="_blank">웨딩 인스타</a>
-          <button type="button" class="btn btn-ghost btn-sm" onclick="goSub('maree')">예약 일정</button>
         </div>
       </div>
       <div class="card">
@@ -340,6 +339,20 @@
         <p>· 본식 포함 희망 촬영 가능 (신부대기실, 피로연 인사)</p>
         <p>· 예약: 신청서 작성 → 카톡 스케줄 조율 → 예약금 입금</p>
         <p class="muted">단순 변심으로 인한 취소 시 환불 불가</p>
+      </div>
+      <div class="card maree-partner-cal">
+        <h3>예약 일정</h3>
+        <p class="muted">이미 예약된 촬영의 시작 시간과 홀이에요. 원하는 날짜와 시간이 가능한지는 상담으로 확인해 주세요.</p>
+        <div class="maree-cal">
+          <div class="cal-nav">
+            <button type="button" aria-label="이전 달" data-action="maree-month" data-diff="-1">‹</button>
+            <div class="cal-title maree-title"></div>
+            <button type="button" aria-label="다음 달" data-action="maree-month" data-diff="1">›</button>
+          </div>
+          <div class="cal-grid maree-grid"></div>
+          <div class="cal-daylist maree-list"></div>
+          <p class="muted maree-updated"></p>
+        </div>
       </div>
     </div>
 
@@ -1318,14 +1331,16 @@
       <button class="back-link" onclick="closeSub()">‹ 정보 모음으로</button>
       <div class="kicker">MARÉE SNAP</div><div class="section-title">마레스냅 예약 일정</div>
       <p class="section-sub">이미 예약된 촬영의 시작 시간과 홀이에요. 원하는 날짜와 시간이 가능한지는 상담으로 확인해 주세요.</p>
-      <div class="cal-nav">
-        <button type="button" id="mareePrev" aria-label="이전 달" data-action="maree-month" data-diff="-1">‹</button>
-        <div class="cal-title" id="mareeTitle"></div>
-        <button type="button" aria-label="다음 달" data-action="maree-month" data-diff="1">›</button>
+      <div class="maree-cal">
+        <div class="cal-nav">
+          <button type="button" aria-label="이전 달" data-action="maree-month" data-diff="-1">‹</button>
+          <div class="cal-title maree-title"></div>
+          <button type="button" aria-label="다음 달" data-action="maree-month" data-diff="1">›</button>
+        </div>
+        <div class="cal-grid maree-grid"></div>
+        <div class="cal-daylist maree-list"></div>
+        <p class="muted maree-updated"></p>
       </div>
-      <div class="cal-grid maree-grid" id="mareeGrid"></div>
-      <div class="cal-daylist" id="mareeList"></div>
-      <p class="muted maree-updated" id="mareeUpdated"></p>
       <div class="actions maree-actions">
         <a class="btn btn-outline btn-sm" href="https://docs.google.com/forms/d/e/1FAIpQLSdO2XgRzUR_tfC9xnXW5QMlg6MwzJ27MfM_ee248GWHbWQ-gw/viewform" target="_blank" rel="noopener noreferrer">신청서</a>
         <a class="btn btn-outline btn-sm" href="https://pf.kakao.com/_JfxoxmX/chat" target="_blank" rel="noopener noreferrer">상담</a>

@@ -3,7 +3,6 @@ import { MAREE_BOOKINGS, MAREE_UPDATED_AT } from './data.js';
 /* 마레스냅 예약 달력: 예약이 있는 날에는 촬영 시작 시간과 홀 이름만 보여 준다. */
 const DOW = ['일','월','화','수','목','금','토'];
 const HOUSE_HALLS = ['제니스홀', '더뉴홀', '르노브홀'];
-const mareeState = { cursor: null };
 
 function pad(n){ return String(n).padStart(2, '0'); }
 function ymd(date){ return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}`; }
@@ -31,16 +30,19 @@ function el(tag, className, text){
 
 function monthStart(date){ return new Date(date.getFullYear(), date.getMonth(), 1); }
 
-export function renderMareeCalendar(){
-  const grid = document.getElementById('mareeGrid');
-  const title = document.getElementById('mareeTitle');
+/* 달력 하나 = .maree-cal 상자 하나. 정보 모음과 제휴업체 마레 화면에 같은 달력이 들어간다. */
+function q(root, cls){ return root.querySelector('.' + cls); }
+
+function renderInto(root){
+  const grid = q(root, 'maree-grid');
+  const title = q(root, 'maree-title');
   if(!grid || !title) return;
   const today = new Date();
-  if(!mareeState.cursor) mareeState.cursor = monthStart(today);
-  const cursor = mareeState.cursor;
+  if(!root._mareeCursor) root._mareeCursor = monthStart(today);
+  const cursor = root._mareeCursor;
   const year = cursor.getFullYear(), month = cursor.getMonth();
   title.textContent = `${year}년 ${month+1}월`;
-  const prev = document.getElementById('mareePrev');
+  const prev = root.querySelector('[data-action="maree-month"][data-diff="-1"]');
   if(prev) prev.disabled = cursor <= monthStart(today);
 
   const byDate = mareeBookingsByDate();
@@ -71,7 +73,7 @@ export function renderMareeCalendar(){
     grid.appendChild(cell);
   }
 
-  const list = document.getElementById('mareeList');
+  const list = q(root, 'maree-list');
   if(list){
     list.replaceChildren();
     if(!monthRows.length){
@@ -86,15 +88,24 @@ export function renderMareeCalendar(){
       });
     }
   }
-  const updated = document.getElementById('mareeUpdated');
+  const updated = q(root, 'maree-updated');
   if(updated) updated.textContent = `${MAREE_UPDATED_AT.replace(/-/g, '.')} 업데이트`;
 }
 
-export function mareeShiftMonth(diff){
+/* within: 이 요소 안의 달력만 그린다. 없으면 화면의 모든 마레 달력 */
+export function renderMareeCalendar(within){
+  const scope = within || document;
+  scope.querySelectorAll('.maree-cal').forEach(renderInto);
+}
+
+/* 달력 머리의 ‹ › 버튼: 버튼이 속한 달력만 넘긴다 */
+export function mareeShiftMonth(button, diff){
+  const root = button && button.closest('.maree-cal');
+  if(!root) return;
   const today = monthStart(new Date());
-  const base = mareeState.cursor || today;
+  const base = root._mareeCursor || today;
   let next = new Date(base.getFullYear(), base.getMonth() + diff, 1);
   if(next < today) next = today;
-  mareeState.cursor = next;
-  renderMareeCalendar();
+  root._mareeCursor = next;
+  renderInto(root);
 }
