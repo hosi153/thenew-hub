@@ -614,3 +614,26 @@ table.trial-list-table .trial-nodue{ font-weight:500; color:var(--ink-faint); fo
 .review-date{ font-size:12.5px; color:var(--ink-soft); }
 .review-excerpt{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin:0; }
 .review-body{ white-space:pre-wrap; word-break:keep-all; overflow-wrap:anywhere; font-size:14px; line-height:1.75; margin-top:8px; }
+
+/* 마레스냅 예약 일정 달력 */
+  .maree-grid{ gap:4px; padding:8px; }
+  .maree-grid .cal-dow.sun{ color:#C2447A; }
+  .maree-grid .cal-dow.sat{ color:#3355FF; }
+  .maree-cell{
+    min-width:0; min-height:52px; border-radius:9px; display:flex; flex-direction:column;
+    align-items:center; gap:2px; padding:4px 1px 5px; font-size:12px; color:var(--ink);
+    border:1.5px solid transparent; overflow:hidden;
+  }
+  .maree-cell.empty{ min-height:0; }
+  .maree-cell.sun .maree-day{ color:#C2447A; }
+  .maree-cell.sat .maree-day{ color:#3355FF; }
+  .maree-cell.past{ opacity:.35; }
+  .maree-cell.today{ border-color:var(--accent); }
+  .maree-cell.booked{ background:var(--accent-tint-strong); }
+  .maree-day{ font-weight:700; line-height:1.2; }
+  .maree-time{
+    font-size:11px; font-weight:700; line-height:1.25; letter-spacing:-0.4px;
+    color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap;
+  }
+  .maree-updated{ margin-top:10px; font-size:12px; }
+  .maree-actions{ margin-top:12px; }

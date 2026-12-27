@@ -325,6 +325,7 @@
           <a class="btn btn-outline btn-sm" href="https://docs.google.com/forms/d/e/1FAIpQLSdO2XgRzUR_tfC9xnXW5QMlg6MwzJ27MfM_ee248GWHbWQ-gw/viewform" target="_blank">신청서</a>
           <a class="btn btn-outline btn-sm" href="https://pf.kakao.com/_JfxoxmX/chat" target="_blank">상담</a>
           <a class="btn btn-ghost btn-sm" href="https://www.instagram.com/maree.snap" target="_blank">웨딩 인스타</a>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="goSub('maree')">예약 일정</button>
         </div>
       </div>
       <div class="card">
@@ -1004,6 +1005,7 @@
         <div class="info-link" role="button" tabindex="0" data-action="subpage" data-subpage="checklist" data-seq="5"><span class="l"><span class="dot"></span>예식 준비 체크리스트</span><span class="arrow">›</span></div>
         <div class="info-link" role="button" tabindex="0" data-action="subpage" data-subpage="insta" data-seq="6"><span class="l"><span class="dot"></span>인스타 공유</span><span class="arrow">›</span></div>
         <div class="info-link" role="button" tabindex="0" data-action="subpage" data-subpage="reviews" data-seq="7"><span class="l"><span class="dot"></span>졸업 후기 (홀 후기 모음)</span><span class="arrow">›</span></div>
+        <div class="info-link" role="button" tabindex="0" data-action="subpage" data-subpage="maree" data-seq="8"><span class="l"><span class="dot"></span>마레스냅 예약 일정</span><span class="arrow">›</span></div>
       </div>
       <div class="group-title">자료 모음 (외부 링크)</div>
       <div class="info-list">
@@ -1310,6 +1312,23 @@
       <p class="section-sub">닉네임과 인스타 아이디를 공유하고, 서로 팔로우해보세요. 최신 등록순으로 보여요.</p>
       <button class="btn btn-primary btn-block" onclick="openInstaEntry()" style="margin-bottom:16px;">내 인스타 공유하기</button>
       <div id="instaList"><div class="loading">불러오는 중...</div></div>
+    </div>
+
+    <div class="subpage" id="sub-maree" data-seq="8">
+      <button class="back-link" onclick="closeSub()">‹ 정보 모음으로</button>
+      <div class="kicker">MARÉE SNAP</div><div class="section-title">마레스냅 예약 일정</div>
+      <p class="section-sub">이미 예약된 촬영 시간이에요. 시간이 적힌 날은 그 시간에 촬영이 잡혀 있어요. 원하는 날짜가 비어 있는지는 상담으로 확인해 주세요.</p>
+      <div class="cal-nav">
+        <button type="button" id="mareePrev" aria-label="이전 달" data-action="maree-month" data-diff="-1">‹</button>
+        <div class="cal-title" id="mareeTitle"></div>
+        <button type="button" aria-label="다음 달" data-action="maree-month" data-diff="1">›</button>
+      </div>
+      <div class="cal-grid maree-grid" id="mareeGrid"></div>
+      <p class="muted maree-updated" id="mareeUpdated"></p>
+      <div class="actions maree-actions">
+        <a class="btn btn-outline btn-sm" href="https://docs.google.com/forms/d/e/1FAIpQLSdO2XgRzUR_tfC9xnXW5QMlg6MwzJ27MfM_ee248GWHbWQ-gw/viewform" target="_blank" rel="noopener noreferrer">신청서</a>
+        <a class="btn btn-outline btn-sm" href="https://pf.kakao.com/_JfxoxmX/chat" target="_blank" rel="noopener noreferrer">상담</a>
+      </div>
     </div>
 
     <div class="subpage" id="sub-reviews" data-seq="7">
