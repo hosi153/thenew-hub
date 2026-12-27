@@ -87,7 +87,7 @@ export function renderMareeCalendar(){
     }
   }
   const updated = document.getElementById('mareeUpdated');
-  if(updated) updated.textContent = `${MAREE_UPDATED_AT.replace(/-/g, '.')} 기준`;
+  if(updated) updated.textContent = `${MAREE_UPDATED_AT.replace(/-/g, '.')} 업데이트`;
 }
 
 export function mareeShiftMonth(diff){
