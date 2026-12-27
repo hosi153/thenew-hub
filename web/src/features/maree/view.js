@@ -1,16 +1,24 @@
 import { MAREE_BOOKINGS, MAREE_UPDATED_AT } from './data.js';
 
-/* 마레스냅 예약 달력: 예약이 있는 날에는 촬영 시작 시간만 보여 준다. */
+/* 마레스냅 예약 달력: 예약이 있는 날에는 촬영 시작 시간과 홀 이름만 보여 준다. */
 const DOW = ['일','월','화','수','목','금','토'];
+const HOUSE_HALLS = ['제니스홀', '더뉴홀', '르노브홀'];
 const mareeState = { cursor: null };
 
 function pad(n){ return String(n).padStart(2, '0'); }
 function ymd(date){ return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}`; }
 
-export function mareeTimesByDate(bookings = MAREE_BOOKINGS){
+/* 달력 칸에 들어갈 짧은 홀 이름: 더뉴 홀은 '홀'을 떼고, 외부 홀은 예식장 이름까지만 */
+export function shortHallName(hall){
+  const name = String(hall || '').trim();
+  if(HOUSE_HALLS.includes(name)) return name.replace(/홀$/, '');
+  return name.split(/\s+/)[0];
+}
+
+export function mareeBookingsByDate(bookings = MAREE_BOOKINGS){
   const byDate = {};
-  bookings.forEach(b => { (byDate[b.date] = byDate[b.date] || []).push(b.time); });
-  Object.values(byDate).forEach(list => list.sort());
+  bookings.forEach(b => { (byDate[b.date] = byDate[b.date] || []).push(b); });
+  Object.values(byDate).forEach(list => list.sort((a, b) => a.time.localeCompare(b.time)));
   return byDate;
 }
 
@@ -35,27 +43,48 @@ export function renderMareeCalendar(){
   const prev = document.getElementById('mareePrev');
   if(prev) prev.disabled = cursor <= monthStart(today);
 
-  const byDate = mareeTimesByDate();
+  const byDate = mareeBookingsByDate();
   const todayKey = ymd(today);
   grid.replaceChildren();
   DOW.forEach((d, i) => grid.appendChild(el('div', 'cal-dow' + (i === 0 ? ' sun' : i === 6 ? ' sat' : ''), d)));
   const firstDow = new Date(year, month, 1).getDay();
   for(let i = 0; i < firstDow; i++) grid.appendChild(el('div', 'maree-cell empty'));
   const daysInMonth = new Date(year, month+1, 0).getDate();
+  const monthRows = [];
   for(let day = 1; day <= daysInMonth; day++){
     const date = new Date(year, month, day);
     const key = ymd(date);
-    const dow = date.getDay();
-    const times = key >= todayKey ? (byDate[key] || []) : [];
+    const items = key >= todayKey ? (byDate[key] || []) : [];
     const cell = el('div', ['maree-cell',
       key === todayKey ? 'today' : '',
       key < todayKey ? 'past' : '',
-      times.length ? 'booked' : '',
-      dow === 0 ? 'sun' : dow === 6 ? 'sat' : ''].filter(Boolean).join(' '));
+      items.length ? 'booked' : ''].filter(Boolean).join(' '));
     cell.appendChild(el('span', 'maree-day', String(day)));
-    times.forEach(t => cell.appendChild(el('span', 'maree-time', t)));
-    if(times.length) cell.setAttribute('aria-label', `${month+1}월 ${day}일 ${times.join(', ')} 예약 있음`);
+    items.forEach(b => {
+      const slot = el('span', 'maree-slot');
+      slot.appendChild(el('span', 'maree-time', b.time));
+      slot.appendChild(el('span', 'maree-hall' + (HOUSE_HALLS.includes(b.hall) ? '' : ' outside'), shortHallName(b.hall)));
+      cell.appendChild(slot);
+      monthRows.push({ ...b, day: date });
+    });
+    if(items.length) cell.setAttribute('aria-label', `${month+1}월 ${day}일 ` + items.map(b => `${b.time} ${b.hall}`).join(', ') + ' 예약 있음');
     grid.appendChild(cell);
+  }
+
+  const list = document.getElementById('mareeList');
+  if(list){
+    list.replaceChildren();
+    if(!monthRows.length){
+      list.appendChild(el('p', 'muted', '이 달에는 남은 예약이 없어요.'));
+    }else{
+      monthRows.forEach(r => {
+        const row = el('div', 'cal-day-row maree-row');
+        row.appendChild(el('span', 'maree-row-date', `${r.day.getMonth()+1}/${r.day.getDate()} (${DOW[r.day.getDay()]})`));
+        row.appendChild(el('span', 'time', r.time));
+        row.appendChild(el('span', 'code', r.hall));
+        list.appendChild(row);
+      });
+    }
   }
   const updated = document.getElementById('mareeUpdated');
   if(updated) updated.textContent = `${MAREE_UPDATED_AT.replace(/-/g, '.')} 기준`;

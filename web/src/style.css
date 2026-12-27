@@ -625,8 +625,6 @@ table.trial-list-table .trial-nodue{ font-weight:500; color:var(--ink-faint); fo
     border:1.5px solid transparent; overflow:hidden;
   }
   .maree-cell.empty{ min-height:0; }
-  .maree-cell.sun .maree-day{ color:#C2447A; }
-  .maree-cell.sat .maree-day{ color:#3355FF; }
   .maree-cell.past{ opacity:.35; }
   .maree-cell.today{ border-color:var(--accent); }
   .maree-cell.booked{ background:var(--accent-tint-strong); }
@@ -635,5 +633,13 @@ table.trial-list-table .trial-nodue{ font-weight:500; color:var(--ink-faint); fo
     font-size:11px; font-weight:700; line-height:1.25; letter-spacing:-0.4px;
     color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap;
   }
+  .maree-slot{ display:flex; flex-direction:column; align-items:center; width:100%; line-height:1.2; }
+  .maree-hall{
+    font-size:11px; font-weight:600; color:var(--ink-soft); letter-spacing:-0.5px;
+    max-width:100%; text-align:center; word-break:break-all;
+  }
+  .maree-hall.outside{ color:var(--accent-deep); }
+  .maree-row{ cursor:default; }
+  .maree-row-date{ font-size:12.5px; font-weight:700; color:var(--ink-soft); min-width:64px; }
   .maree-updated{ margin-top:10px; font-size:12px; }
   .maree-actions{ margin-top:12px; }
