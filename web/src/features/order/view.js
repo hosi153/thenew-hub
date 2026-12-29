@@ -10,6 +10,7 @@ import {
 
 let plan = null;
 let openId = null;      // 펼쳐서 고치는 중인 순서
+let memoOpenId = null;  // 메모 칸을 연 순서
 let addOpen = false;    // "순서 넣기" 목록이 펼쳐졌는지
 let mode = 'edit';      // 'edit' | 'sheet'
 
@@ -61,23 +62,25 @@ function stepRow(s, i, at){
   const sub = [s.who, s.memo].filter(Boolean).join(' · ');
   let editor = '';
   if(open){
-    const whoChips = lib ? lib.who.map(w=>`<button type="button" class="chip ${w===s.who?'active':''}" data-ord="who" data-val="${attr(w)}">${esc(w)}</button>`).join('') : '';
+    const choices = lib ? lib.who : [];
+    const whoChips = choices.length > 1 ? choices.map(w=>`<button type="button" class="chip ${w===s.who?'active':''}" data-ord="who" data-val="${attr(w)}">${esc(w)}</button>`).join('') : '';
+    const showMemo = Boolean(s.memo) || memoOpenId === s.id;
     editor = `<div class="ord-editor">
-      ${whoChips ? `<div class="ord-label">누가·어떻게</div><div class="chips">${whoChips}</div>` : ''}
-      ${s.key === 'custom' ? `<label class="ord-label" for="ord_title_${attr(s.id)}">순서 이름</label><input id="ord_title_${attr(s.id)}" class="ord-input" data-ord="title" maxlength="30" value="${attr(s.title)}">` : ''}
-      <label class="ord-label" for="ord_memo_${attr(s.id)}">메모 (선택)</label>
-      <textarea id="ord_memo_${attr(s.id)}" class="ord-input" data-ord="memo" rows="2" maxlength="120" placeholder="예: 축가는 친구 ○○, MR 준비 완료">${esc(s.memo)}</textarea>
+      ${s.key === 'custom' ? `<input class="ord-input ord-input-sm" data-ord="title" maxlength="30" aria-label="순서 이름" value="${attr(s.title)}">` : ''}
+      ${whoChips ? `<div class="chips ord-who" role="group" aria-label="누가·어떻게">${whoChips}</div>` : ''}
+      ${showMemo ? `<input class="ord-input ord-input-sm" data-ord="memo" maxlength="120" aria-label="메모" placeholder="메모 (예: 축가는 친구 ○○, MR 준비 완료)" value="${attr(s.memo)}">` : ''}
       <div class="ord-tools">
         <div class="ord-stepper" role="group" aria-label="걸리는 시간">
-          <button type="button" class="btn btn-ghost" data-ord="minus" aria-label="1분 줄이기" ${s.minutes<=MIN_MINUTES?'disabled':''}>−</button>
+          <button type="button" class="ord-btn" data-ord="minus" aria-label="1분 줄이기" ${s.minutes<=MIN_MINUTES?'disabled':''}>−</button>
           <span>${clampMinutes(s.minutes)}분</span>
-          <button type="button" class="btn btn-ghost" data-ord="plus" aria-label="1분 늘리기" ${s.minutes>=MAX_MINUTES?'disabled':''}>+</button>
+          <button type="button" class="ord-btn" data-ord="plus" aria-label="1분 늘리기" ${s.minutes>=MAX_MINUTES?'disabled':''}>+</button>
         </div>
-        <button type="button" class="btn btn-ghost" data-ord="up" ${i===0?'disabled':''}>▲</button>
-        <button type="button" class="btn btn-ghost" data-ord="down" ${i===plan.steps.length-1?'disabled':''}>▼</button>
-        <button type="button" class="btn btn-ghost ord-del" data-ord="remove">빼기</button>
+        ${showMemo ? '' : '<button type="button" class="ord-btn ord-btn-text" data-ord="memo-open">+ 메모</button>'}
+        <button type="button" class="ord-btn" data-ord="up" aria-label="위로" ${i===0?'disabled':''}>▲</button>
+        <button type="button" class="ord-btn" data-ord="down" aria-label="아래로" ${i===plan.steps.length-1?'disabled':''}>▼</button>
+        <button type="button" class="ord-btn ord-btn-text ord-del" data-ord="remove">빼기</button>
       </div>
-      ${plus ? `<p class="muted ord-note">${esc(plan.info.hall)}은 신부 입장에 1분이 더 들어가요 (${esc(plus.note)}).</p>` : ''}
+      ${plus ? `<p class="ord-note-sm">${esc(plan.info.hall)}은 신부 입장에 1분이 더해져요 (${esc(plus.note)})</p>` : ''}
     </div>`;
   }
   return `<li class="ord-item${open?' open':''}" data-id="${attr(s.id)}">
@@ -86,7 +89,7 @@ function stepRow(s, i, at){
       <button type="button" class="ord-main" data-ord="toggle" aria-expanded="${open}">
         <span class="ord-no">${i + 1}</span>
         <span class="ord-text"><span class="ord-title">${esc(s.title)}</span>${sub ? `<span class="ord-sub">${esc(sub)}</span>` : ''}</span>
-        <span class="ord-min">${at ? `<span class="ord-at">${at}</span>` : ''}${effectiveMinutes(s, plan.info.hall)}분${plus ? `<span class="ord-plus">+${plus.minutes} ${esc(plus.note)}</span>` : ''}</span>
+        <span class="ord-min">${at ? `<span class="ord-at">${at}</span>` : ''}<span>${effectiveMinutes(s, plan.info.hall)}분</span>${plus ? `<span class="ord-plus">+${plus.minutes} ${esc(plus.note)}</span>` : ''}</span>
       </button>
     </div>
     ${editor}
@@ -251,7 +254,8 @@ function onClick(e){
   const id = li && li.dataset.id;
   const s = id && stepById(id);
   switch(btn.dataset.ord){
-    case 'toggle': openId = openId === id ? null : id; renderList(); break;
+    case 'toggle': openId = openId === id ? null : id; memoOpenId = null; renderList(); break;
+    case 'memo-open': memoOpenId = id; renderList(); { const m = document.querySelector(`.ord-item[data-id="${CSS.escape(id)}"] [data-ord="memo"]`); if(m) m.focus(); } break;
     case 'who': update(()=>{ s.who = btn.dataset.val; }); break;
     case 'minus': update(()=>{ s.minutes = clampMinutes(s.minutes - 1); }); break;
     case 'plus': update(()=>{ s.minutes = clampMinutes(s.minutes + 1); }); break;
