@@ -1001,6 +1001,7 @@
       </div>
       <div class="group-title">예식 준비</div>
       <div class="info-list">
+        <div class="info-link" role="button" tabindex="0" data-action="subpage" data-subpage="order" data-seq="8"><span class="l"><span class="dot"></span>식순 짜기</span><span class="arrow">›</span></div>
         <div class="info-link" role="button" tabindex="0" data-action="subpage" data-subpage="checklist" data-seq="5"><span class="l"><span class="dot"></span>예식 준비 체크리스트</span><span class="arrow">›</span></div>
         <div class="info-link" role="button" tabindex="0" data-action="subpage" data-subpage="insta" data-seq="6"><span class="l"><span class="dot"></span>인스타 공유</span><span class="arrow">›</span></div>
         <div class="info-link" role="button" tabindex="0" data-action="subpage" data-subpage="reviews" data-seq="7"><span class="l"><span class="dot"></span>졸업 후기 (홀 후기 모음)</span><span class="arrow">›</span></div>
@@ -1293,6 +1294,45 @@
         <p class="muted" style="margin:10px 0 0; font-size:12px;">경로 요약: C관 J·K·L구역 주차 → C관 엘리베이터 → 1층 출구(남문) → 길 건너 왼쪽 → 더뉴컨벤션 웨딩홀</p>
 
         <img src="/images/parking-hospital-guide-2.jpg" srcset="/images/thumb/parking-hospital-guide-2.webp 960w" sizes="(max-width: 560px) 100vw, 560px" width="1200" height="800" decoding="async" alt="이대서울병원 주차 후 더뉴컨벤션 웨딩홀 찾아오는 8단계 경로 사진 안내" loading="lazy" style="width:100%; border-radius:14px; margin-top:16px; display:block;">
+      </div>
+    </div>
+
+    <div class="subpage" id="sub-order" data-seq="8">
+      <button class="back-link" onclick="closeSub()">‹ 정보 모음으로</button>
+      <div class="kicker">ORDER OF CEREMONY</div><div class="section-title">식순 짜기</div>
+      <div id="orderApp">
+        <div id="orderEdit">
+          <p class="muted">기본 식순이 들어 있어요. 순서를 눌러 방식과 시간을 고치고, 왼쪽 ⠿ 를 끌어서 순서를 옮겨 보세요. 다 짜면 식순표로 저장해 홀·사회자·부모님께 보내면 돼요.</p>
+          <div class="card ord-info">
+            <h3>예식 정보 <span class="muted" style="font-weight:500; font-size:12.5px;">(선택)</span></h3>
+            <div class="ord-grid">
+              <label>신랑<input id="ord_groom" class="ord-input" maxlength="20" autocomplete="off"></label>
+              <label>신부<input id="ord_bride" class="ord-input" maxlength="20" autocomplete="off"></label>
+              <label>예식 날짜<input id="ord_date" class="ord-input" type="date"></label>
+              <label>예식 시각<input id="ord_time" class="ord-input" type="time"></label>
+              <label>홀<select id="ord_hall" class="ord-input"><option value="">고르기</option><option value="제니스홀">제니스홀</option><option value="르노브홀">르노브홀</option><option value="더뉴홀">더뉴홀</option></select></label>
+              <label>목표 시간<select id="ord_target" class="ord-input"><option value="20">20분</option><option value="25">25분</option><option value="30">30분</option><option value="35">35분</option><option value="40">40분</option><option value="45">45분</option><option value="50">50분</option><option value="60">60분</option></select></label>
+            </div>
+            <p class="muted ord-note">예식 시각을 넣으면 순서마다 시작 시각이 보여요. 더뉴홀은 신부 입장에 1분(엘베 시간)이 더해져요.</p>
+          </div>
+          <div id="orderSummary" class="order-summary" role="status"></div>
+          <ol id="orderList" class="ord-list" aria-label="식순"></ol>
+          <div class="ord-actions">
+            <button type="button" id="orderAddBtn" class="btn btn-outline" aria-expanded="false">+ 순서 넣기</button>
+            <button type="button" id="orderSheetBtn" class="btn btn-primary">식순표 보기</button>
+          </div>
+          <div id="orderAdd" class="card ord-add" hidden></div>
+          <p class="muted ord-note">🔒 식순은 이 휴대폰 브라우저에만 저장되고 서버로 보내지 않아요.</p>
+          <button type="button" id="orderResetBtn" class="btn btn-ghost btn-block">기본 식순으로 되돌리기</button>
+        </div>
+        <div id="orderSheet" hidden>
+          <div class="card" id="orderSheetBody"></div>
+          <div class="ord-actions">
+            <button type="button" id="orderImageBtn" class="btn btn-primary">이미지로 저장</button>
+            <button type="button" id="orderCopyBtn" class="btn btn-outline">글로 복사</button>
+          </div>
+          <button type="button" id="orderBackBtn" class="btn btn-ghost btn-block">식순 다시 고치기</button>
+        </div>
       </div>
     </div>
 

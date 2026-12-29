@@ -418,7 +418,7 @@ function resolveSubKey(key){
 }
 function seqOf(selector){ const el = document.querySelector(selector); return (el && el.dataset.seq) || null; }
 /* 체험단 바로가기: #체험단 또는 ?tab=체험단 / ?tab=trials 로 들어와도 #trials 로 연다 */
-const PAGE_ALIASES = { '체험단':'trials', 'trial':'trials' };
+const PAGE_ALIASES = { '체험단':'trials', 'trial':'trials', '식순':'more/8', 'order':'more/8' };
 function normalizeEntryLink(){
   try{
     const params = new URLSearchParams(location.search);
@@ -519,6 +519,7 @@ function openSub(name){
   document.getElementById('sub-'+name).classList.add('active');
   pushHash('more/'+(seqOf('#sub-'+name)||name));
   if(name==='reviews'){ hideReviewDetail(); renderReviewList(); }
+  if(name==='order') openOrder();
   window.scrollTo(0,0);
 }
 function closeSub(){
@@ -551,6 +552,7 @@ import {
 } from './features/checklist/view.js';
 
 import { renderReviewList, showReviewDetail, hideReviewDetail } from './features/reviews/view.js';
+import { openOrder } from './features/order/view.js';
 
 import {
   closeInstaDetail,
