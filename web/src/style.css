@@ -651,6 +651,7 @@ textarea.ord-input{ resize:vertical; }
 .ord-actions{ display:flex; gap:8px; margin:12px 0; }
 .ord-actions .btn{ flex:1; }
 .ord-add{ display:flex; flex-direction:column; gap:8px; }
+.ord-add[hidden]{ display:none; }
 .ord-add-opt{ display:flex; flex-direction:column; gap:2px; text-align:left; padding:11px 12px; border-radius:var(--radius-sm, 10px); border:1px solid var(--border); background:var(--surface); color:inherit; font:inherit; cursor:pointer; }
 .ord-add-opt span{ font-size:12px; color:var(--ink-soft); }
 .ord-custom{ display:flex; gap:8px; }
