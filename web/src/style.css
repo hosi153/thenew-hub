@@ -666,5 +666,5 @@ table.ord-sheet-table{ table-layout:fixed; white-space:normal; }
 table.ord-sheet-table th:last-child, table.ord-sheet-table td:last-child{ width:52px; text-align:right; }
 table.ord-sheet-table th:first-child:not(:only-child):not(:nth-last-child(2)), table.ord-sheet-table td.ord-at{ width:54px; }
 table.ord-sheet-table td{ vertical-align:top; }
-.ord-prep-title{ margin:16px 0 6px; font-size:15px; }
+#orderSheetBody .ord-prep-title{ margin:28px 0 8px; font-size:15px; }
 .ord-prep{ margin:0; padding-left:18px; font-size:13px; line-height:1.7; }

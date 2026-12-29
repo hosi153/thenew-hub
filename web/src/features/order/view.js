@@ -179,7 +179,7 @@ function drawSheet(){
     blocks[blocks.length - 1].gap = 22;
   });
   if(prep.length){
-    blocks[blocks.length - 1].gap = 40;
+    blocks[blocks.length - 1].gap = 60;
     add('미리 챙길 것', 34, 800, '#2E5A43', 12);
     prep.forEach(p=>add(`· ${p.title}: ${p.text}`, 28, 500, '#15171B', 8));
   }
